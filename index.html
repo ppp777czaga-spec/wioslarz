@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1416">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Wioślarz 4</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/*
+VOICE: panel przyrządów, czytelny z odległości, bez ozdobników
+IDEA: pionowe bargrafy jak na panelu silnika – zielone wypełnienie, czerwona kreska wzorca
+LAYOUT: poziomo; wąski lewy pas (kalorie, Start/Pauza/Stop), 5 kolumn: czas, tempo, wiosła/min, moc, dystans
+*/
+:root{
+  --bg:#0b1416; --panel:#122125; --line:#1e3439;
+  --fg:#e8f3f2; --muted:#7f9ea1; --accent:#3fd0c2; --good:#5fdc7a; --bad:#ef6b5b; --warn:#f2b84b;
+  --colb:#2f6fd6; --ref:#ef3b2d; --scale:#f5e663; --title:#f2994a; --well:#070c0d;
+  --num:"Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);
+  padding-top:max(6px,env(safe-area-inset-top,0px));padding-bottom:max(6px,env(safe-area-inset-bottom,0px));
+  padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:6px;overflow:hidden;-webkit-user-select:none;user-select:none}
+header{display:flex;align-items:center;gap:6px;min-height:34px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--muted);flex:none}
+.dot.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.dot.wait{background:var(--warn)}
+#status{font-size:13px;color:var(--muted);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:600 13px var(--ui);color:var(--fg);background:var(--panel);border:1px solid var(--line);
+  border-radius:9px;padding:6px 10px;cursor:pointer;touch-action:manipulation;flex:none}
+button.primary{background:var(--accent);color:#04211e;border-color:var(--accent)}
+button.on{border-color:var(--accent);color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#users{display:flex;gap:4px;flex:none}
+#users button{width:40px;padding:6px 0;font-size:15px}
+#users button.sel{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(96px,14%,150px) minmax(0,1fr);gap:10px;position:relative}
+#left{display:flex;flex-direction:column;gap:6px;min-height:0}
+.kc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 6px;text-align:center;flex:none}
+.kc .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kc .v{font-family:var(--num);font-weight:700;font-size:clamp(18px,6vh,32px);color:var(--scale);font-variant-numeric:tabular-nums}
+#ctrl{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+#ctrl button{flex:1;min-height:36px;font-size:clamp(15px,4.5vh,20px);border-radius:12px}
+#ctrl button.off{opacity:.3}
+#bStart{background:var(--good);border-color:var(--good);color:#06240e}
+#bPause{background:var(--warn);border-color:var(--warn);color:#2b1d02}
+#bStop{background:var(--bad);border-color:var(--bad);color:#2e0904}
+#gauges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.5vw,16px);min-height:0}
+.g{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0}
+.gt{font:700 clamp(10px,2.6vh,14px) var(--ui);color:var(--title);text-transform:uppercase;text-align:center;line-height:1.1;letter-spacing:.03em;flex:none;min-height:2.2em;display:flex;align-items:flex-end}
+.col{position:relative;flex:1;min-height:0;width:min(100%,130px);border:3px solid var(--colb);border-radius:10px;background:var(--well);overflow:hidden}
+.col.hl{border-color:var(--accent)}
+.fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--good);transition:height .3s}
+.refl{position:absolute;left:0;right:0;height:3px;margin-bottom:-1px;background:var(--ref);display:none}
+.tick{position:absolute;left:0;right:0;height:0;border-top:1px solid rgba(232,243,242,.22)}
+.tick span{position:absolute;left:0;right:0;transform:translateY(-110%);text-align:center;font:700 clamp(10px,2.6vh,15px) var(--num);color:var(--scale);text-shadow:0 0 3px #000,0 0 3px #000;font-variant-numeric:tabular-nums}
+.vb{border:1px solid var(--muted);border-radius:7px;padding:1px 8px;font:700 clamp(14px,4.4vh,24px) var(--num);color:var(--scale);white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+.vb.up{border-color:var(--good)}
+.rv{font-size:clamp(10px,2.4vh,13px);color:var(--muted);white-space:nowrap;flex:none}
+#count[hidden]{display:none}
+#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  font-family:var(--num);font-weight:700;font-size:clamp(60px,30vh,200px);color:var(--fg);text-shadow:0 4px 30px rgba(0,0,0,.8)}
+#raw{font:12px ui-monospace,Menlo,monospace;color:var(--muted);white-space:pre-wrap;word-break:break-all;
+  max-height:18vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 8px;flex:none}
+.sheet{position:fixed;inset:0;z-index:4;background:var(--bg);overflow:auto;
+  padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.sheet h2{margin:0;font-size:20px;flex:1}
+.sheet .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center}
+.lab{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.val{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.unit{font-size:.38em;color:var(--muted);font-weight:500;margin-left:.12em}
+.sub{font-size:14px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.kpis .tile .val{font-size:clamp(20px,8vh,44px)}
+#sum-res{font-family:var(--num);font-weight:700;font-size:clamp(20px,7vh,40px);margin:4px 0 10px}
+#sum-res.ahead{color:var(--good)} #sum-res.behind{color:var(--bad)}
+.refrow{display:grid;grid-template-columns:150px 110px auto 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.refrow .val{font-size:28px;text-align:center}
+.refrow .pm{display:flex;gap:6px}
+.refrow .pm button{min-width:52px;font-size:18px}
+.refrow .src{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.tw{overflow-x:auto}
+#rotate{display:none;position:fixed;inset:0;background:var(--bg);z-index:5;align-items:center;justify-content:center;
+  text-align:center;font-size:20px;padding:24px;color:var(--muted)}
+@media (orientation:portrait) and (max-width:700px){#rotate{display:flex}}
+#rotate button{margin-top:16px}
+</style>
+</head>
+<body>
+<div id="rotate"><div>Obróć telefon poziomo<br><button id="ignore" type="button">Pokaż mimo to</button></div></div>
+
+<header>
+  <div id="users" role="group" aria-label="Użytkownik">
+    <button id="uM" type="button" title="Użytkownik M">M</button>
+    <button id="uP" type="button" title="Użytkownik P">P</button>
+  </div>
+  <span class="dot" id="dot"></span>
+  <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
+  <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
+  <button id="refbtn" type="button" title="Wzorzec (czerwona kreska)">Wzorzec</button>
+  <button id="statsbtn" type="button">Statystyki</button>
+  <button id="demo" type="button">Demo</button>
+  <button id="raw-btn" type="button" title="Surowe dane">HEX</button>
+  <button id="cptest" type="button" title="Sprawdź, czy licznik wioślarza przyjmuje polecenia">Test licznika</button>
+  <button id="fs" type="button" aria-label="Pełny ekran">⛶</button>
+  <button id="connect" class="primary" type="button">Połącz</button>
+</header>
+
+<main>
+  <div id="left">
+    <div class="kc"><div class="lab">Kalorie</div><div class="v" id="kcal">0</div></div>
+    <div id="ctrl">
+      <button id="bStart" type="button">Start</button>
+      <button id="bPause" type="button">Pauza</button>
+      <button id="bStop" type="button">Stop</button>
+    </div>
+  </div>
+  <div id="gauges"></div>
+  <div id="count" hidden></div>
+</main>
+<div id="raw" hidden></div>
+
+<section id="sum" class="sheet" hidden>
+  <div class="top"><h2 id="sum-title">Trening zakończony</h2><button id="sum-close" type="button">Zamknij</button><button id="sum-again" type="button" class="primary">Nowy start</button></div>
+  <div id="sum-res"></div>
+  <div class="kpis">
+    <div class="tile"><div class="lab">Dystans</div><div class="val"><span id="s-dist">0</span><span class="unit">m</span></div></div>
+    <div class="tile"><div class="lab">Czas</div><div class="val" id="s-t">0:00</div></div>
+    <div class="tile"><div class="lab">Śr. tempo</div><div class="val" id="s-p">–:––</div></div>
+    <div class="tile"><div class="lab">Śr. moc</div><div class="val"><span id="s-w">–</span><span class="unit">W</span></div></div>
+    <div class="tile"><div class="lab">Kalorie</div><div class="val"><span id="s-k">0</span><span class="unit">kcal</span></div></div>
+  </div>
+  <p class="sub" id="sum-note" style="margin:0"></p>
+</section>
+
+<section id="refs" class="sheet" hidden>
+  <div class="top"><h2 id="ref-title">Wzorzec</h2><button id="ref-auto" type="button">Wróć do średniej z 5</button><button id="ref-close" type="button" class="primary">Gotowe</button></div>
+  <p class="sub" id="ref-info" style="margin:0 0 6px"></p>
+  <div id="ref-rows"></div>
+  <p class="sub" style="margin:10px 0 0">Wzorzec to czerwona kreska na kolumnach. Domyślnie średnia z 5 ostatnich zapisanych treningów (osobno M i P). Zmiana przyciskami − / + ustawia wzorzec ręcznie, aż naciśniesz „Wróć do średniej z 5”.</p>
+</section>
+
+<section id="stats" class="sheet" hidden>
+  <div class="top"><h2 id="st-title">Statystyki</h2><button id="st-close" type="button">Zamknij</button></div>
+  <div class="kpis">
+    <div class="tile"><div class="lab">Treningi</div><div class="val" id="k-n">0</div></div>
+    <div class="tile"><div class="lab">Dystans</div><div class="val"><span id="k-km">0</span><span class="unit">km</span></div></div>
+    <div class="tile"><div class="lab">Czas</div><div class="val" id="k-t">0:00</div></div>
+    <div class="tile"><div class="lab">Kalorie</div><div class="val"><span id="k-kcal">0</span><span class="unit">kcal</span></div></div>
+    <div class="tile"><div class="lab">Śr. tempo</div><div class="val" id="k-p">–:––</div></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Miesiąc</th><th>Treningi</th><th>Dystans</th><th>Czas</th><th>Kcal</th><th>Śr. tempo /500 m</th><th>Najdłuższy</th></tr></thead>
+    <tbody id="st-rows"></tbody>
+  </table></div>
+  <p class="sub" style="margin:10px 0 0">Zapisane w tej przeglądarce na tym telefonie. Trening zapisuje się po Stop albo zmianie użytkownika (min. 100 m i 30 s).</p>
+</section>
+
+<script>
+{
+const FTMS = 0x1826, ROWER_DATA = 0x2ad1;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem('wioslarz4.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('wioslarz4.'+k, JSON.stringify(v)); }catch(e){} }
+};
+let user = store.get('user','M');
+const ukey = k => user+'.'+k;
+
+let device=null, wakeLock=null, manualStop=false, demoTimer=null, countTimer=null;
+// stan treningu: idle → count → run ⇄ pause → done
+let st='idle';
+let s={};                       // surowe dane z wioślarza
+let acc={dist:0,kcal:0,powSum:0,powN:0,spmSum:0,spmN:0};
+let prevRawDist=null, lastDistAt=0, lastPowAt=0, lastStrokeAt=0, win=[];
+let activeMs=0, runSince=0, workoutStart=0;
+let raceMin = store.get(ukey('raceMin'), 15);   // czas wyścigu w minutach, 0 = bez limitu
+const REF0={pace:140, spm:24, power:130};
+let ref={...REF0}, refInfo='';
+function sizeCanvas(){}
+
+function fmtTime(sec){ if(sec==null||!isFinite(sec)) return '–:––';
+  sec=Math.max(0,Math.round(sec)); const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), x=String(sec%60).padStart(2,'0');
+  return h? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`; }
+function fmtPace(p){ return (!p||p<=0||p>=3600) ? '–:––' : fmtTime(p); }
+function setStatus(t,cls){ $('status').textContent=t; if(cls!==undefined) $('dot').className='dot'+(cls?' '+cls:''); }
+function elapsed(){ return (activeMs + (st==='run' ? Date.now()-runSince : 0))/1000; }
+
+// ---------- wzorzec: średnia z 5 ostatnich treningów albo ręczny ----------
+function computeRef(){
+  const man=store.get(ukey('refManual'),null);
+  const h=store.get(user+'.hist',[]).slice(-5);
+  const avg=f=>{ const v=h.map(f).filter(x=>x>0&&isFinite(x)); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; };
+  const auto={
+    pace: avg(w=>w.t*500/w.dist) ?? REF0.pace,
+    spm:  avg(w=>w.spm) ?? REF0.spm,
+    power:avg(w=>w.pw) ?? REF0.power
+  };
+  auto.pace=Math.round(auto.pace); auto.spm=Math.round(auto.spm); auto.power=Math.round(auto.power);
+  if(man){ ref={...auto,...man}; refInfo='Wzorzec ręczny ('+user+').'; }
+  else { ref=auto; refInfo = h.length ? 'Średnia z '+h.length+' ostatnich treningów ('+user+').' : 'Brak zapisanych treningów – wartości startowe.'; }
+}
+computeRef();
+
+function curPace(){ const p=(s.pace>0&&s.pace<3600)?s.pace:s.paceCalc; return p&&p<3600?p:null; }
+function curPower(){ if(s.power>0) return s.power; const p=curPace(); return p?Math.round(2.8/Math.pow(p/500,3)):null; }
+function parse(dv){
+  let o=2; const f=dv.getUint16(0,true), r={};
+  const u8=()=>dv.getUint8(o++), u16=()=>{const v=dv.getUint16(o,true);o+=2;return v},
+        s16=()=>{const v=dv.getInt16(o,true);o+=2;return v},
+        u24=()=>{const v=dv.getUint16(o,true)|(dv.getUint8(o+2)<<16);o+=3;return v};
+  try{
+    if(!(f&1)){ r.spm=u8()/2; r.strokes=u16(); }
+    if(f&2) r.avgSpm=u8()/2;
+    if(f&4) r.dist=u24();
+    if(f&8) r.pace=u16();
+    if(f&16) r.avgPace=u16();
+    if(f&32) r.power=s16();
+    if(f&64) r.avgPower=s16();
+    if(f&128) r.resist=s16();
+    if(f&256){ r.kcal=u16(); u16(); u8(); }
+    if(f&512) r.hr=u8();
+    if(f&1024) u8();
+    if(f&2048) r.time=u16();
+    if(f&4096) r.remain=u16();
+  }catch(e){}
+  return r;
+}
+
+// Dystans liczymy sami: tylko przyrosty w czasie biegu, więc pauza i licznik wioślarza nie mieszają
+function ingest(r){
+  const now=Date.now();
+  if(r.strokes!=null && r.strokes!==s.strokes) lastStrokeAt=now;
+  // ruszył przed końcem odliczania → start od razu
+  if(st==='count' && ((r.strokes!=null && s.strokes!=null && r.strokes>s.strokes) || (r.dist!=null && prevRawDist!=null && r.dist>prevRawDist))){ clearInterval(countTimer); beginRun(); }
+  if(r.dist!=null){
+    if(prevRawDist!=null){
+      const d = r.dist>=prevRawDist ? r.dist-prevRawDist : r.dist;
+      if(st==='run' && d>0 && d<200){ acc.dist+=d; lastDistAt=now; }
+    }
+    prevRawDist=r.dist;
+  }
+  // tempo liczone z dystansu (okno 15 s) – gdy wioślarz nie wysyła tempa
+  if(st==='run'){
+    const tt=elapsed(); win.push([tt,acc.dist]);
+    while(win.length>2 && tt-win[0][0]>15) win.shift();
+    const dd=acc.dist-win[0][1], dt=tt-win[0][0];
+    s.paceCalc = (dd>2 && dt>=3) ? dt*500/dd : null;
+  }
+  if(r.power!=null){
+    if(st==='run'){
+      if(lastPowAt && r.power>0 && now-lastPowAt<5000) acc.kcal += (4*r.power+300)*(now-lastPowAt)/3600000;  // wzór Concept2
+      if(r.power>0){ acc.powSum+=r.power; acc.powN++; }
+      if(r.spm>0){ acc.spmSum+=r.spm; acc.spmN++; }
+    }
+    lastPowAt=now;
+  }
+  Object.assign(s,r);
+}
+
+
+
+// ---------- kolumny (bargrafy) ----------
+const IN0=6, INR=88;                         // margines skali u góry i u dołu [%]
+const pos=f=>IN0+Math.min(1,Math.max(0,f))*INR;
+const live=()=>st==='run';
+function timeMax(t){ return raceMin>0 ? raceMin*60 : Math.max(600,Math.ceil((t+1)/600)*600); }
+function niceUp(v){ const steps=[500,1000,1500,2000,3000,4000,5000,6000,8000,10000,15000,20000]; for(const x of steps) if(v<=x) return x; return Math.ceil(v/5000)*5000; }
+const G=[
+  {k:'time', title:'Czas', hl:true,
+   scale(){ const t=elapsed(), mx=timeMax(t), m=mx/60, n=[5,4,3,6].find(k=>m%k===0)||4; return {min:0,max:mx,n,lab:v=>String(Math.round(v/60))}; },
+   now(){ return st==='idle'||st==='count'?null:elapsed(); },
+   ref(){ return raceMin>0?raceMin*60:null; },
+   box(v){ return fmtTime(v??0); },
+   sub(){ const t=elapsed(); return raceMin>0 ? 'zostało '+fmtTime(Math.max(0,raceMin*60-t)) : 'bez limitu'; }},
+  {k:'pace', title:'Tempo<br>/500 m', inv:true,
+   scale(){ return {min:ref.pace+40,max:ref.pace-40,lab:v=>fmtPace(v)}; },
+   now(){ return live()?curPace():null; },
+   ref(){ return ref.pace; }, box(v){ return fmtPace(v); }, sub(){ return 'wzorzec '+fmtPace(ref.pace); }},
+  {k:'spm', title:'Wiosła<br>/min',
+   scale(){ return {min:0,max:ref.spm*2,lab:v=>String(Math.round(v))}; },
+   now(){ return live()&&s.spm!=null?s.spm:null; },
+   ref(){ return ref.spm; }, box(v){ return v==null?'–':String(Math.round(v*10)/10).replace('.',','); }, sub(){ return 'wzorzec '+ref.spm; }},
+  {k:'power', title:'Moc<br>[W]',
+   scale(){ return {min:0,max:ref.power*2,lab:v=>String(Math.round(v))}; },
+   now(){ return live()?curPower():null; },
+   ref(){ return ref.power; }, box(v){ return v==null?'–':Math.round(v)+' W'; }, sub(){ return 'wzorzec '+ref.power+' W'; }},
+  {k:'dist', title:'Dystans<br>[m]',
+   plan(){ return elapsed()*500/ref.pace; },
+   scale(){ const goal=raceMin>0?raceMin*60*500/ref.pace:0;
+     const mx = goal ? Math.max(goal, acc.dist) : niceUp(Math.max(acc.dist,this.plan())*1.15+1);
+     return {min:0,max:mx,lab:v=>String(Math.round(v/10)*10)}; },
+   now(){ return st==='idle'||st==='count'?null:acc.dist; },
+   ref(){ return st==='idle'||st==='count'?null:this.plan(); },
+   box(v){ if(v==null) return '0 m'; const d=Math.round(v-this.plan()); return Math.floor(v)+' m · '+(d>=0?'+':'−')+Math.abs(d); },
+   sub(){ return raceMin>0 ? 'cel '+Math.round(raceMin*60*500/ref.pace)+' m' : 'plan '+Math.round(this.plan())+' m'; }}
+];
+function buildGauges(){
+  const box=$('gauges'); box.textContent='';
+  for(const g of G){
+    const el=document.createElement('div'); el.className='g';
+    el.innerHTML='<div class="gt"></div><div class="col"><div class="fill"></div><div class="ticks"></div><div class="refl"></div></div><div class="vb"></div><div class="rv"></div>';
+    el.querySelector('.gt').innerHTML=g.title;              // stały tekst z kodu
+    if(g.hl) el.querySelector('.col').classList.add('hl');
+    g.el={fill:el.querySelector('.fill'),ticks:el.querySelector('.ticks'),refl:el.querySelector('.refl'),vb:el.querySelector('.vb'),rv:el.querySelector('.rv'),key:''};
+    box.appendChild(el);
+  }
+}
+function frac(sc,v){ return (v-sc.min)/(sc.max-sc.min); }
+function renderGauges(){
+  for(const g of G){
+    const sc=g.scale(), v=g.now(), r=g.ref();
+    const key=sc.min+'|'+sc.max;
+    if(g.el.key!==key){                                      // przerysuj skalę tylko gdy się zmieni
+      g.el.key=key; g.el.ticks.textContent='';
+      const n=sc.n||4;
+      for(let i=0;i<=n;i++){
+        const f=i/n, val=sc.min+(sc.max-sc.min)*f, t=document.createElement('div');
+        t.className='tick'; t.style.bottom=pos(f)+'%';
+        const sp=document.createElement('span'); sp.textContent=sc.lab(val); t.appendChild(sp); g.el.ticks.appendChild(t);
+      }
+    }
+    const fv = v==null ? 0 : frac(sc,v);
+    g.el.fill.style.height = (v==null||fv<=0) ? '0' : pos(fv).toFixed(1)+'%';
+    if(r==null){ g.el.refl.style.display='none'; }
+    else { g.el.refl.style.display='block'; g.el.refl.style.bottom=pos(frac(sc,r)).toFixed(1)+'%'; }
+    g.el.vb.textContent=g.box(v);
+    g.el.vb.classList.toggle('up', v!=null && r!=null && g.k!=='time' && (g.inv ? v<=r : v>=r));
+    g.el.rv.textContent=g.sub();
+  }
+  $('kcal').textContent=Math.round(acc.kcal);
+  $('racelen').textContent = raceMin ? raceMin+' min' : 'bez limitu';
+  $('uM').classList.toggle('sel',user==='M'); $('uP').classList.toggle('sel',user==='P');
+}
+const renderTiles=renderGauges;
+
+function renderCtrl(){
+  const b=$('bStart'), p=$('bPause'), x=$('bStop');
+  b.textContent = st==='pause' ? 'Wznów' : 'Start';
+  x.textContent = st==='count' ? 'Anuluj' : 'Stop';
+  b.classList.toggle('off', !(st==='idle'||st==='done'||st==='pause'));
+  p.classList.toggle('off', st!=='run');
+  x.classList.toggle('off', !(st==='run'||st==='pause'||st==='count'));
+  renderGauges();
+}
+
+let lastDraw=0;
+function loop(ts){
+  if(st==='run' && raceMin>0 && elapsed()>=raceMin*60){ activeMs=raceMin*60000-(Date.now()-runSince); stopWorkout(true); }
+  if(ts-lastDraw>250){ renderGauges(); lastDraw=ts; }
+  requestAnimationFrame(loop);
+}
+
+// ---------- trening: Start / Pauza / Stop ----------
+// ---------- dźwięk i wibracja (start / koniec wyścigu) ----------
+let actx=null;
+function beep(freq,ms,delay=0,vol=0.35){
+  try{
+    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const t=actx.currentTime+delay/1000, o=actx.createOscillator(), g=actx.createGain();
+    o.type='square'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,t); g.gain.setValueAtTime(0,t+ms/1000);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t+ms/1000+0.02);
+  }catch(e){}
+}
+function vib(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function soundGo(){ beep(1320,500); vib(300); }
+function soundEnd(){ beep(1320,250); beep(1320,250,400); beep(1760,700,800); vib([300,150,300,150,500]); }
+function resetWorkout(){
+  acc={dist:0,kcal:0,powSum:0,powN:0,spmSum:0,spmN:0}; activeMs=0; runSince=0; workoutStart=0;
+  lastDistAt=0; lastPowAt=0; win=[]; s.paceCalc=null;
+}
+function beginRun(){
+  $('count').hidden=true; countTimer=null; soundGo();
+  st='run'; runSince=Date.now(); workoutStart=runSince; lastDistAt=0;
+  setStatus(demoTimer?'Tryb demo: trening trwa.':(device&&device.gatt.connected?'Połączono. Trening trwa.':'Trening trwa, ale wioślarz nie jest połączony.'));
+  keepAwake(); renderCtrl();
+  (async()=>{ await cpCmd([0x01]); if(raceMin>0 && store.get('cpTime',false)){ const sec=raceMin*60; await cpCmd([0x0d, sec&255, sec>>8]); } await cpCmd([0x07]); })();   // licznik: reset + cel czasu + start
+}
+function startWorkout(){
+  if(st==='run'||st==='count') return;
+  if(st==='pause'){ st='run'; runSince=Date.now(); lastDistAt=0; renderCtrl(); beep(1320,200); cpResume(); return; }
+  resetWorkout(); computeRef();
+  if(demoTimer){ beginRun(); return; }
+  st='count'; renderCtrl();
+  let n=3; const c=$('count'); c.textContent=n; c.hidden=false; beep(660,120);
+  countTimer=setInterval(()=>{ n--; if(n>0){ c.textContent=n; beep(660,120); } else { clearInterval(countTimer); beginRun(); } },1000);
+}
+function pauseWorkout(){
+  if(st!=='run') return;
+  activeMs+=Date.now()-runSince; st='pause'; renderCtrl(); beep(660,200); cpCmd([0x08,0x02]);
+}
+function curWorkout(){
+  const t=elapsed();
+  if(!workoutStart || acc.dist<100 || t<30 || demoTimer) return null;
+  return {d:workoutStart, dist:Math.floor(acc.dist), t:Math.round(t), kcal:Math.round(acc.kcal*10)/10,
+          spm: acc.spmN?Math.round(acc.spmSum/acc.spmN*10)/10:null, pw: acc.powN?Math.round(acc.powSum/acc.powN):null};
+}
+function saveWorkout(w,u){
+  if(!w) return false;
+  const h=store.get(u+'.hist',[]);
+  const i=h.findIndex(x=>x.d===w.d);
+  if(i>=0) h[i]=w; else h.push(w);
+  store.set(u+'.hist',h); return true;
+}
+function stopWorkout(showSummary){
+  if(st==='count'){ clearInterval(countTimer); countTimer=null; $('count').hidden=true; st='idle'; renderCtrl(); return; }
+  if(st!=='run' && st!=='pause') return;
+  if(st==='run') activeMs+=Date.now()-runSince;
+  st='done'; cpCmd([0x08,0x01]); soundEnd();
+  const t=elapsed(), w=curWorkout(), refUsed={...ref}, saved=saveWorkout(w,user);
+  store.set('cur',null);
+  if(showSummary) showSum(t, saved, refUsed);
+  if(demoTimer) stopDemo();
+  computeRef(); renderCtrl();
+}
+function showSum(t,saved,r){
+  const d=Math.floor(acc.dist), diff=acc.dist-t*500/r.pace;
+  $('sum-title').textContent='Trening zakończony · '+user;
+  $('s-dist').textContent=d; $('s-t').textContent=fmtTime(t);
+  $('s-p').textContent=d?fmtPace(t*500/d):'–:––';
+  $('s-w').textContent=acc.powN?Math.round(acc.powSum/acc.powN):'–';
+  $('s-k').textContent=Math.round(acc.kcal);
+  const res=$('sum-res');
+  if(d){ res.textContent=(diff>=0?'Lepiej niż wzorzec o ':'Gorzej niż wzorzec o ')+Math.abs(diff).toFixed(0)+' m (wzorzec '+fmtPace(r.pace)+' /500 m)'; res.className=diff>=0?'ahead':'behind'; }
+  else { res.textContent=''; res.className=''; }
+  $('sum-note').textContent = demoTimer ? 'Tryb demo: trening nie został zapisany.'
+    : saved ? 'Zapisano. Trening wchodzi do średniej z 5, z której liczy się wzorzec.'
+    : 'Za krótki trening, żeby go zapisać (min. 100 m i 30 s).';
+  $('sum').hidden=false;
+}
+
+// ---------- Bluetooth ----------
+function onData(e){
+  const dv=e.target.value, r=parse(dv); ingest(r);
+  if(!$('raw').hidden){
+    const hex=[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].map(b=>b.toString(16).padStart(2,'0')).join(' ');
+    const el=$('raw'); el.textContent=(hex+'  '+JSON.stringify(r)+'\n'+el.textContent).slice(0,3000);
+  }
+}
+async function keepAwake(){ try{ if('wakeLock' in navigator) wakeLock=await navigator.wakeLock.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&(device||demoTimer)) keepAwake(); });
+
+async function attach(){
+  setStatus('Łączenie z '+(device.name||'wioślarzem')+'…','wait');
+  const server=await device.gatt.connect();
+  const svc=await server.getPrimaryService(FTMS);
+  const ch=await svc.getCharacteristic(ROWER_DATA);
+  ch.addEventListener('characteristicvaluechanged',onData);
+  await ch.startNotifications();
+  prevRawDist=null;
+  // opcjonalne: sterowanie licznikiem (Control Point), lista funkcji, status
+  cp=null; feat=null;
+  try{ cp=await svc.getCharacteristic(CP_UUID); cp.addEventListener('characteristicvaluechanged',onCp); await cp.startNotifications(); }catch(e){ cp=null; }
+  try{ const f=await svc.getCharacteristic(FEAT_UUID); feat=await f.readValue(); }catch(e){ feat=null; }
+  try{ const fs=await svc.getCharacteristic(STATUS_UUID); fs.addEventListener('characteristicvaluechanged',e=>{
+      const v=[...new Uint8Array(e.target.value.buffer)].map(b=>b.toString(16).padStart(2,'0')).join(' ');
+      fsLast=e.target.value.getUint8(0); fsAt=Date.now();
+      logRaw('status licznika: '+v); }); await fs.startNotifications(); }catch(e){}
+  cpControl=false;
+  setStatus('Połączono: '+(device.name||'wioślarz')+'. Naciśnij Start.','on');
+  $('connect').textContent='Rozłącz'; $('connect').classList.remove('primary');
+  keepAwake();
+}
+async function connect(){
+  if(!navigator.bluetooth){ setStatus('Brak Web Bluetooth w tej przeglądarce. Użyj Chrome na Androidzie (albo Demo).',''); return false; }
+  stopDemo();
+  try{
+    manualStop=false;
+    device=await navigator.bluetooth.requestDevice({filters:[{services:[FTMS]}],optionalServices:[FTMS]});
+    device.addEventListener('gattserverdisconnected',onDisc);
+    await attach(); return true;
+  }catch(e){
+    if(e.name==='NotFoundError') setStatus('Nie wybrano urządzenia.','');
+    else setStatus('Błąd: '+e.message+' Rozłącz inne aplikacje i spróbuj ponownie.','');
+    return false;
+  }
+}
+// Auto-połączenie bez okna „Sparuj”: działa tylko, gdy Chrome pamięta zgodę (getDevices) – strona z https + flaga Chrome
+async function autoConnect(){
+  if(!navigator.bluetooth||!navigator.bluetooth.getDevices||(device&&device.gatt.connected)) return false;
+  try{
+    const list=await navigator.bluetooth.getDevices();
+    const d=list.find(x=>/XRW/i.test(x.name||''))||list[0];
+    if(!d) return false;
+    device=d; manualStop=false;
+    if(!d._wl){ d.addEventListener('gattserverdisconnected',onDisc); d._wl=1; }
+    await attach(); return true;
+  }catch(e){ device=null; setStatus('Niepołączony. Naciśnij Start albo Połącz.',''); return false; }
+}
+async function onDisc(){
+  $('connect').textContent='Połącz'; $('connect').classList.add('primary');
+  if(manualStop||!device){ setStatus('Rozłączono.',''); return; }
+  pauseWorkout();
+  for(let i=1;i<=5;i++){
+    setStatus(`Utracono połączenie, trening wstrzymany. Próba ${i}/5…`,'wait');
+    await new Promise(r=>setTimeout(r,2000));
+    try{ await attach(); setStatus('Połączono ponownie. Naciśnij Wznów.','on'); return; }catch(e){}
+  }
+  setStatus('Nie udało się połączyć ponownie. Kliknij Połącz.','');
+}
+
+// ---------- sterowanie licznikiem wioślarza (FTMS Control Point 0x2AD9) ----------
+const CP_UUID=0x2ad9, FEAT_UUID=0x2acc, STATUS_UUID=0x2ada;
+const CP_RES={1:'OK',2:'nieobsługiwane',3:'zły parametr',4:'błąd wykonania',5:'brak zgody na sterowanie'};
+const MF=['śr. prędkość','kadencja','dystans','nachylenie','przewyższenie','tempo','kroki','poziom oporu','pociągnięcia','energia','tętno','MET','czas','czas pozostały','moc','siła','pamięć użytkownika'];
+const TF=['prędkość','nachylenie','opór','moc','tętno','cel: energia','cel: kroki','cel: pociągnięcia','cel: dystans','cel: czas treningu','strefy tętna 2','strefy tętna 3','strefy tętna 5','interwały','kadencja','koło','symulacja','obwód koła','kalibracja'];
+let cp=null, feat=null, cpWait=null, cpControl=false, cpOK=store.get('cpOK',false), fsLast=null, fsAt=0;
+const CP_NAME={0:'przejęcie sterowania',1:'reset',7:'start/wznów',8:'stop/pauza',13:'cel czasu'};
+function logRaw(t){ const el=$('raw'); el.textContent=(t+'\n'+el.textContent).slice(0,4000); }
+function onCp(e){
+  const dv=e.target.value;
+  if(dv.byteLength>=3 && dv.getUint8(0)===0x80 && cpWait){ const w=cpWait; cpWait=null; w({op:dv.getUint8(1),res:dv.getUint8(2)}); }
+}
+async function cpSend(bytes){
+  if(!cp) return null;
+  const p=new Promise(r=>{ cpWait=r; setTimeout(()=>{ if(cpWait===r){ cpWait=null; r(null); } },3000); });
+  try{ const b=new Uint8Array(bytes); await (cp.writeValueWithResponse?cp.writeValueWithResponse(b):cp.writeValue(b)); }
+  catch(e){ cpWait=null; return {err:e.message}; }
+  return p;
+}
+function resTxt(r){ return !r?'brak odpowiedzi':r.err?'błąd: '+r.err:(CP_RES[r.res]||('kod '+r.res)); }
+async function cpCmd(bytes){                 // używane przez Start/Pauza/Stop, gdy test wyszedł OK
+  if(!cpOK||!cp) return;
+  if(!cpControl){ const r=await cpSend([0x00]); cpControl=!!(r&&r.res===1); if(!cpControl){ logRaw('licznik: brak zgody na sterowanie ('+resTxt(r)+')'); return; } }
+  const r=await cpSend(bytes);
+  logRaw('licznik: '+(CP_NAME[bytes[0]]||('kod '+bytes[0]))+(bytes[0]===8?(bytes[1]===2?' (pauza)':' (stop)'):'')+' → '+resTxt(r));
+  return r;
+}
+// Wznów: część liczników po pauzie nie rusza na samo 0x07 – przejmij sterowanie ponownie, a gdy licznik nie zgłosi startu, ponów
+async function cpResume(){
+  if(!cpOK||!cp) return;
+  let r=await cpSend([0x00]); cpControl=!!(r&&r.res===1); logRaw('licznik: przejęcie sterowania → '+resTxt(r));
+  const t0=Date.now();
+  r=await cpSend([0x07]); logRaw('licznik: wznów → '+resTxt(r));
+  await new Promise(ok=>setTimeout(ok,1200));
+  if(st!=='run') return;
+  if(!(fsLast===0x04 && fsAt>=t0)){ r=await cpSend([0x07]); logRaw('licznik: wznów – ponowienie → '+resTxt(r)); }
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function cpTest(){
+  $('raw').hidden=false;
+  if(!device||!device.gatt.connected){ logRaw('Test licznika: najpierw połącz wioślarza.'); return; }
+  if(st==='run'||st==='pause'||st==='count'){ logRaw('Test licznika: zatrzymaj trening (Stop) i spróbuj ponownie.'); return; }
+  logRaw('=== Test licznika: patrz na ekran Gymteka ===');
+  if(feat && feat.byteLength>=8){
+    const m=feat.getUint32(0,true), t=feat.getUint32(4,true);
+    logRaw('Wioślarz deklaruje dane: '+(MF.filter((_,i)=>m&(1<<i)).join(', ')||'brak'));
+    logRaw('Wioślarz deklaruje ustawienia: '+(TF.filter((_,i)=>t&(1<<i)).join(', ')||'brak'));
+  } else logRaw('Brak listy funkcji (0x2ACC).');
+  if(!cp){ logRaw('WYNIK: wioślarz nie ma kanału sterowania (Control Point). Licznikiem nie da się sterować.'); store.set('cpOK',false); cpOK=false; return; }
+  let r=await cpSend([0x00]); logRaw('1. Przejęcie sterowania: '+resTxt(r));
+  cpControl=!!(r&&r.res===1);
+  r=await cpSend([0x01]); logRaw('2. Reset (licznik powinien się wyzerować): '+resTxt(r)); await sleep(2000);
+  r=await cpSend([0x0d,0x84,0x03]); logRaw('2a. Cel: czas 15:00 (licznik powinien pokazać 15:00 i po Starcie odliczać): '+resTxt(r)); store.set('cpTime',!!(r&&r.res===1)); await sleep(2000);
+  const rs=await cpSend([0x07]); logRaw('3. Start (czas na liczniku powinien ruszyć): '+resTxt(rs)); await sleep(4000);
+  r=await cpSend([0x08,0x02]); logRaw('4. Pauza (czas powinien stanąć): '+resTxt(r)); await sleep(3000);
+  r=await cpSend([0x07]); logRaw('5. Wznów: '+resTxt(r)); await sleep(3000);
+  const rp=await cpSend([0x08,0x01]); logRaw('6. Stop: '+resTxt(rp));
+  cpOK=!!(rs&&rs.res===1&&rp&&rp.res===1); store.set('cpOK',cpOK);
+  logRaw(cpOK ? 'WYNIK: licznik przyjmuje Start i Stop. Od teraz przyciski apki sterują też licznikiem (jeśli na ekranie Gymteka nic się nie działo, napisz mi).'
+              : 'WYNIK: licznik nie przyjął poleceń Start/Stop. Apka liczy po swojemu, licznik działa niezależnie.');
+}
+$('cptest').onclick=cpTest;
+
+
+// ---------- demo ----------
+let demo={dist:0,strokes:0,t:0};
+function startDemo(){
+  stopWorkout(false); demo={dist:0,strokes:0,t:0}; prevRawDist=null; computeRef();
+  demoTimer=setInterval(()=>{
+    demo.t+=0.5;
+    const pace=ref.pace-4+Math.sin(demo.t/9)*9;
+    if(st==='run'){ demo.dist+=0.5*500/pace; demo.strokes=Math.floor(demo.t*ref.spm/60); }
+    ingest({spm:ref.spm+Math.round(Math.sin(demo.t/7)*2), strokes:demo.strokes, dist:Math.floor(demo.dist),
+            pace:Math.round(pace), power:Math.round(2.8/Math.pow(pace/500,3))});
+  },500);
+  $('demo').classList.add('on'); setStatus('Tryb demo: dane symulowane. Naciśnij Start.','wait');
+  st='idle'; renderCtrl(); keepAwake();
+}
+function stopDemo(){ if(demoTimer){ clearInterval(demoTimer); demoTimer=null; $('demo').classList.remove('on'); setStatus('Demo zatrzymane.',''); } }
+
+// ---------- okno „Wzorzec” ----------
+const RDEF=[
+  {k:'pace', lab:'Tempo /500 m', fmt:fmtPace, step:1, min:80, max:400},
+  {k:'spm',  lab:'Wiosła/min',   fmt:v=>String(v), step:1, min:10, max:50},
+  {k:'power',lab:'Moc [W]',      fmt:v=>String(v), step:5, min:20, max:800}
+];
+function showRefs(){
+  computeRef();
+  $('ref-title').textContent='Wzorzec · '+user;
+  $('ref-info').textContent=refInfo;
+  const box=$('ref-rows'); box.textContent='';
+  for(const d of RDEF){
+    const row=document.createElement('div'); row.className='refrow';
+    row.innerHTML='<div class="lab"></div><div class="val"></div><div class="pm"><button type="button">−5</button><button type="button">−</button><button type="button">+</button><button type="button">+5</button></div><div class="src"></div>';
+    row.querySelector('.lab').textContent=d.lab;
+    const val=row.querySelector('.val'); val.textContent=d.fmt(ref[d.k]);
+    const bs=row.querySelectorAll('button');
+    [-5*d.step,-d.step,d.step,5*d.step].forEach((delta,i)=>{ bs[i].onclick=()=>{
+      const man=store.get(ukey('refManual'),{})||{};
+      const nv=Math.min(d.max,Math.max(d.min,(ref[d.k])+delta));
+      man[d.k]=nv; store.set(ukey('refManual'),man); computeRef();
+      val.textContent=d.fmt(ref[d.k]); $('ref-info').textContent=refInfo; renderGauges(); }; });
+    box.appendChild(row);
+  }
+  $('refs').hidden=false;
+}
+$('refbtn').onclick=()=>{ if(st==='run'||st==='count'){ setStatus('Wzorzec zmienisz po Pauzie albo Stop.'); return; } showRefs(); };
+$('ref-close').onclick=()=>{ $('refs').hidden=true; renderGauges(); };
+$('ref-auto').onclick=()=>{ store.set(ukey('refManual'),null); showRefs(); renderGauges(); };
+
+// ---------- sterowanie ----------
+// Start bez połączenia: najpierw okno wyboru wioślarza (jedno kliknięcie „Sparuj”), potem odliczanie
+$('bStart').onclick=async()=>{
+  if(!demoTimer && st!=='pause' && st!=='run' && st!=='count' && navigator.bluetooth && !(device&&device.gatt.connected)){
+    if(!await connect()) return;
+  }
+  startWorkout();
+};
+$('bPause').onclick=pauseWorkout;
+$('bStop').onclick=()=>stopWorkout(true);
+$('sum-close').onclick=()=>{ $('sum').hidden=true; };
+$('sum-again').onclick=()=>{ $('sum').hidden=true; startWorkout(); };
+$('connect').onclick=()=>{
+  if(device&&device.gatt.connected){ manualStop=true; device.gatt.disconnect(); try{wakeLock&&wakeLock.release()}catch(e){} }
+  else connect();
+};
+$('demo').onclick=()=> demoTimer?(stopWorkout(false),stopDemo(),st='idle',renderCtrl()):startDemo();
+$('raw-btn').onclick=()=>{ $('raw').hidden=!$('raw').hidden; };
+$('fs').onclick=async()=>{
+  try{ if(!document.fullscreenElement){ await document.documentElement.requestFullscreen(); try{ await screen.orientation.lock('landscape'); }catch(e){} }
+       else await document.exitFullscreen(); }catch(e){}
+};
+$('ignore').onclick=()=>{ $('rotate').style.display='none'; };
+
+function switchUser(u){
+  if(u===user) return;
+  stopWorkout(false); st='idle'; resetWorkout();
+  user=u; store.set('user',u);
+  raceMin=store.get(ukey('raceMin'),15);
+  computeRef(); renderCtrl();
+  setStatus('Użytkownik '+u+'. '+refInfo);
+}
+$('uM').onclick=()=>switchUser('M'); $('uP').onclick=()=>switchUser('P');
+
+const RL=[5,10,15,20,30,0];
+$('racelen').onclick=()=>{
+  if(st==='run'||st==='pause'||st==='count'){ setStatus('Czas wyścigu zmienisz po Stop.'); return; }
+  raceMin=RL[(RL.indexOf(raceMin)+1)%RL.length]; store.set(ukey('raceMin'),raceMin); renderGauges();
+  setStatus(raceMin ? 'Wyścig: '+raceMin+' min. Apka sama zakończy trening po tym czasie.' : 'Wyścig bez limitu czasu.');
+};
+
+// zapis w tle co 5 s, żeby trening nie zginął po zamknięciu apki
+setInterval(()=>{ if(st==='run'||st==='pause'){ const w=curWorkout(); if(w) store.set('cur',{u:user,w}); } },5000);
+(()=>{ const c=store.get('cur',null); if(c&&c.w){ saveWorkout(c.w,c.u); store.set('cur',null); } })();
+
+const MIES=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+function fmtKm(m){ return (m/1000).toFixed(1).replace('.',','); }
+function showStats(){
+  const h=store.get(user+'.hist',[]), byM={};
+  for(const w of h){ const d=new Date(w.d), k=d.getFullYear()*100+d.getMonth();
+    const m=byM[k]||(byM[k]={n:0,dist:0,t:0,kcal:0,max:0}); m.n++; m.dist+=w.dist; m.t+=w.t; m.kcal+=w.kcal||0; m.max=Math.max(m.max,w.dist); }
+  const now=new Date(), ck=now.getFullYear()*100+now.getMonth(), c=byM[ck]||{n:0,dist:0,t:0,kcal:0,max:0};
+  $('st-title').textContent='Statystyki '+user+' · '+MIES[now.getMonth()]+' '+now.getFullYear();
+  $('k-n').textContent=c.n; $('k-km').textContent=fmtKm(c.dist); $('k-t').textContent=fmtTime(c.t);
+  $('k-kcal').textContent=Math.round(c.kcal); $('k-p').textContent=c.dist?fmtPace(c.t*500/c.dist):'–:––';
+  const tb=$('st-rows'); tb.textContent='';
+  const keys=Object.keys(byM).map(Number).sort((a,b)=>b-a);
+  if(!keys.length){ const tr=tb.insertRow(), td=tr.insertCell(); td.colSpan=7; td.textContent='Brak zapisanych treningów.'; }
+  for(const k of keys){ const m=byM[k], tr=tb.insertRow();
+    [MIES[k%100]+' '+Math.floor(k/100), m.n, fmtKm(m.dist)+' km', fmtTime(m.t), Math.round(m.kcal), fmtPace(m.t*500/m.dist), m.max+' m']
+      .forEach(v=>{ tr.insertCell().textContent=v; }); }
+  $('stats').hidden=false;
+}
+$('statsbtn').onclick=showStats; $('st-close').onclick=()=>{ $('stats').hidden=true; };
+
+// PWA: praca bez internetu (działa na hostingu https; w podglądzie claude.ai jest wyłączona)
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
+}
+
+buildGauges(); renderCtrl(); requestAnimationFrame(loop);
+autoConnect();
+}
+</script>
+</body>
+</html>
