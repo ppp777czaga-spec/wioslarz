@@ -142,7 +142,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.8</span>
+  <span id="ver">v4.9</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="connect" class="primary" type="button"><span id="cTxt">Niepołączony · włącz wioślarza i naciśnij tutaj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
@@ -232,7 +232,7 @@ let st='idle';
 let s={};                       // surowe dane z wioślarza
 let acc={dist:0,kcal:0,powSum:0,powN:0,spmSum:0,spmN:0};
 let prevRawDist=null, lastDistAt=0, lastPowAt=0, lastStrokeAt=0, win=[];
-let activeMs=0, runSince=0, workoutStart=0, lastRowerPace=0, lastIntegAt=0, distFromPace=false;
+let activeMs=0, runSince=0, workoutStart=0, lastRowerPace=0, lastIntegAt=0, distFromPace=false, sawRowerDist=false;
 let raceMin = store.get(ukey('raceMin'), 15);   // czas wyścigu w minutach, 0 = bez limitu
 let intvRun=null;   // trening interwałowy w toku: {fastS,fastSpm,slowS,slowSpm,rounds,total}
 const RM=()=> intvRun ? intvRun.total/60 : raceMin;
@@ -297,13 +297,13 @@ function ingest(r){
   if(r.dist!=null){
     if(prevRawDist!=null){
       const d = r.dist>=prevRawDist ? r.dist-prevRawDist : r.dist;
-      if(st==='run' && d>0 && d<200){ acc.dist+=d; lastDistAt=now; }
+      if(st==='run' && d>0 && d<200){ acc.dist+=d; lastDistAt=now; sawRowerDist=true; }
     }
     prevRawDist=r.dist;
   }
   // zapas: licznik nie podaje dystansu (stoi na 0) – licz z tempa licznika
   if(r.pace>0 && r.pace<3600) lastRowerPace=r.pace;
-  if(st==='run' && now-lastDistAt>4000 && lastRowerPace && lastStrokeAt && now-lastStrokeAt<5000 && lastIntegAt){
+  if(st==='run' && !sawRowerDist && now-lastDistAt>4000 && lastRowerPace && lastStrokeAt && now-lastStrokeAt<5000 && lastIntegAt){
     const dt=(now-lastIntegAt)/1000; if(dt>0 && dt<5){ acc.dist+=dt*500/lastRowerPace; distFromPace=true; }
   }
   lastIntegAt=now;
@@ -439,6 +439,7 @@ function vib(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 function soundGo(){ beep(1320,500); vib(300); }
 function soundEnd(){ beep(1320,250); beep(1320,250,400); beep(1760,700,800); vib([300,150,300,150,500]); }
 function resetWorkout(){
+  sawRowerDist=false; distFromPace=false;
   acc={dist:0,kcal:0,powSum:0,powN:0,spmSum:0,spmN:0}; activeMs=0; runSince=0; workoutStart=0;
   lastDistAt=0; lastPowAt=0; win=[]; s.paceCalc=null;
 }
@@ -584,7 +585,7 @@ const CP_UUID=0x2ad9, FEAT_UUID=0x2acc, STATUS_UUID=0x2ada;
 const CP_RES={1:'OK',2:'nieobsługiwane',3:'zły parametr',4:'błąd wykonania',5:'brak zgody na sterowanie'};
 const MF=['śr. prędkość','kadencja','dystans','nachylenie','przewyższenie','tempo','kroki','poziom oporu','pociągnięcia','energia','tętno','MET','czas','czas pozostały','moc','siła','pamięć użytkownika'];
 const TF=['prędkość','nachylenie','opór','moc','tętno','cel: energia','cel: kroki','cel: pociągnięcia','cel: dystans','cel: czas treningu','strefy tętna 2','strefy tętna 3','strefy tętna 5','interwały','kadencja','koło','symulacja','obwód koła','kalibracja'];
-let cp=null, feat=null, cpWait=null, cpControl=false, cpOK=store.get('cpOK',false), fsLast=null, fsAt=0;
+let cp=null, feat=null, cpWait=null, cpControl=false, cpOK=store.get('cpOK',true), fsLast=null, fsAt=0;
 const CP_NAME={0:'przejęcie sterowania',1:'reset',7:'start/wznów',8:'stop/pauza',13:'cel czasu'};
 function logRaw(t){ const el=$('raw'); el.textContent=(t+'\n'+el.textContent).slice(0,4000); }
 function onCp(e){
