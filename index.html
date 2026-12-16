@@ -142,7 +142,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.7</span>
+  <span id="ver">v4.8</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="connect" class="primary" type="button"><span id="cTxt">Niepołączony · włącz wioślarza i naciśnij tutaj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
@@ -200,7 +200,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
 </section>
 
 <section id="stats" class="sheet" hidden>
-  <div class="top"><h2 id="st-title">Statystyki</h2><button id="st-exp" type="button">Zapisz kopię</button><button id="st-imp" type="button">Wczytaj kopię</button><input id="st-file" type="file" accept=".json,application/json" hidden><button id="st-close" type="button">Zamknij</button></div>
+  <div class="top"><h2 id="st-title">Statystyki</h2><button id="st-drive" type="button" class="primary">Wyślij na Dysk</button><button id="st-exp" type="button">Zapisz kopię</button><button id="st-imp" type="button">Wczytaj kopię</button><input id="st-file" type="file" accept=".json,application/json" hidden><button id="st-close" type="button">Zamknij</button></div>
   <div class="kpis">
     <div class="tile"><div class="lab">Treningi</div><div class="val" id="k-n">0</div></div>
     <div class="tile"><div class="lab">Dystans</div><div class="val"><span id="k-km">0</span><span class="unit">km</span></div></div>
@@ -212,7 +212,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
     <thead><tr><th>Miesiąc</th><th>Treningi</th><th>Dystans</th><th>Czas</th><th>Kcal</th><th>Śr. tempo /500 m</th><th>Najdłuższy</th></tr></thead>
     <tbody id="st-rows"></tbody>
   </table></div>
-  <p class="sub" style="margin:10px 0 0">Zapisane w tej przeglądarce na tym urządzeniu i zostają przy kolejnych wersjach apki. Trening zapisuje się po Stop albo zmianie użytkownika (min. 100 m i 30 s). „Zapisz kopię” pobiera plik z treningami i wzorcami; „Wczytaj kopię” dokłada je na innym urządzeniu albo po wyczyszczeniu danych (bez dubli).</p>
+  <p class="sub" style="margin:10px 0 0">Zapisane w tej przeglądarce na tym urządzeniu i zostają przy kolejnych wersjach apki. Trening zapisuje się po Stop albo zmianie użytkownika (min. 1 min). „Zapisz kopię” pobiera plik z treningami i wzorcami; „Wczytaj kopię” dokłada je na innym urządzeniu albo po wyczyszczeniu danych (bez dubli).</p>
 </section>
 
 <script>
@@ -232,7 +232,7 @@ let st='idle';
 let s={};                       // surowe dane z wioślarza
 let acc={dist:0,kcal:0,powSum:0,powN:0,spmSum:0,spmN:0};
 let prevRawDist=null, lastDistAt=0, lastPowAt=0, lastStrokeAt=0, win=[];
-let activeMs=0, runSince=0, workoutStart=0;
+let activeMs=0, runSince=0, workoutStart=0, lastRowerPace=0, lastIntegAt=0, distFromPace=false;
 let raceMin = store.get(ukey('raceMin'), 15);   // czas wyścigu w minutach, 0 = bez limitu
 let intvRun=null;   // trening interwałowy w toku: {fastS,fastSpm,slowS,slowSpm,rounds,total}
 const RM=()=> intvRun ? intvRun.total/60 : raceMin;
@@ -301,6 +301,12 @@ function ingest(r){
     }
     prevRawDist=r.dist;
   }
+  // zapas: licznik nie podaje dystansu (stoi na 0) – licz z tempa licznika
+  if(r.pace>0 && r.pace<3600) lastRowerPace=r.pace;
+  if(st==='run' && now-lastDistAt>4000 && lastRowerPace && lastStrokeAt && now-lastStrokeAt<5000 && lastIntegAt){
+    const dt=(now-lastIntegAt)/1000; if(dt>0 && dt<5){ acc.dist+=dt*500/lastRowerPace; distFromPace=true; }
+  }
+  lastIntegAt=now;
   // tempo liczone z dystansu (okno 15 s) – gdy wioślarz nie wysyła tempa
   if(st==='run'){
     const tt=elapsed(); win.push([tt,acc.dist]);
@@ -458,7 +464,7 @@ function pauseWorkout(){
 }
 function curWorkout(){
   const t=elapsed();
-  if(!workoutStart || acc.dist<100 || t<30 || demoTimer) return null;
+  if(!workoutStart || t<60 || demoTimer) return null;
   return {d:workoutStart, dist:Math.floor(acc.dist), t:Math.round(t), kcal:Math.round(acc.kcal*10)/10,
           spm: acc.spmN?Math.round(acc.spmSum/acc.spmN*10)/10:null, pw: acc.powN?Math.round(acc.powSum/acc.powN):null};
 }
@@ -493,7 +499,7 @@ function showSum(t,saved,r){
   else { res.textContent=''; res.className=''; }
   $('sum-note').textContent = demoTimer ? 'Tryb demo: trening nie został zapisany.'
     : saved ? 'Zapisano. Trening wchodzi do średniej z 5, z której liczy się wzorzec.'
-    : 'Za krótki trening, żeby go zapisać (min. 100 m i 30 s).';
+    : 'Za krótki trening, żeby go zapisać (min. 1 min).';
   const si=$('sum-int'); si.textContent='';
   if(intvRun && iStats.length){
     let h='<table><thead><tr><th>Runda (szybko)</th><th>Dystans</th><th>Śr. wiosła/min</th><th>Tempomat</th></tr></thead><tbody>';
@@ -504,8 +510,10 @@ function showSum(t,saved,r){
 }
 
 // ---------- Bluetooth ----------
+const diag=[];
 function onData(e){
   const dv=e.target.value, r=parse(dv); ingest(r);
+  if(st==='run' && diag.length<2000 && (diag.length<60 || Math.random()<0.05)){ diag.push(Math.round(elapsed())+' '+[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].map(b=>b.toString(16).padStart(2,'0')).join(' ')); }
   if(!$('raw').hidden){
     const hex=[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].map(b=>b.toString(16).padStart(2,'0')).join(' ');
     const el=$('raw'); el.textContent=(hex+'  '+JSON.stringify(r)+'\n'+el.textContent).slice(0,3000);
@@ -801,7 +809,7 @@ $('racelen').onclick=()=>{
 };
 
 // zapis w tle co 5 s, żeby trening nie zginął po zamknięciu apki
-setInterval(()=>{ if(st==='run'||st==='pause'){ const w=curWorkout(); if(w) store.set('cur',{u:user,w}); } },5000);
+setInterval(()=>{ if(st==='run'||st==='pause'){ const w=curWorkout(); if(w) store.set('cur',{u:user,w}); store.set('diag',{at:new Date().toISOString(),ver:$('ver').textContent,distFromPace,lines:diag.slice(-400)}); } },5000);
 (()=>{ const c=store.get('cur',null); if(c&&c.w){ saveWorkout(c.w,c.u); store.set('cur',null); } })();
 
 const MIES=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
@@ -830,6 +838,21 @@ $('st-exp').onclick=()=>{
   try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith('wioslarz4.')) out.data[k]=localStorage.getItem(k); } }catch(e){}
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));
   a.download='wioslarz-kopia-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); a.remove();
+};
+function backupBlob(){
+  const out={app:'wioslarz4',saved:new Date().toISOString(),ver:$('ver').textContent,data:{}};
+  try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith('wioslarz4.')) out.data[k]=localStorage.getItem(k); } }catch(e){}
+  return new Blob([JSON.stringify(out,null,1)],{type:'application/json'});
+}
+// Dysk: arkusz udostępniania Androida → „Dysk” → folder CLAUDE Online/Wioslarz/Dane (oba konta M i P w jednym pliku)
+$('st-drive').onclick=async()=>{
+  const name='wioslarz-dane-'+new Date().toISOString().slice(0,16).replace(':','-')+'.json';
+  const f=new File([backupBlob()],name,{type:'application/json'});
+  try{
+    if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:name}); setStatus('Wysłano: wybierz „Dysk” i folder Wioslarz/Dane.'); return; }
+  }catch(e){ if(e.name==='AbortError') return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setStatus('Ten telefon nie ma udostępniania plików – plik pobrany do Pobranych, wgraj go na Dysk ręcznie.');
 };
 $('st-imp').onclick=()=>$('st-file').click();
 $('st-file').onchange=async e=>{
