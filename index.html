@@ -110,7 +110,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.1</span>
+  <span id="ver">v4.2</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
   <button id="refbtn" type="button" title="Wzorzec (czerwona kreska)">Wzorzec</button>
@@ -157,7 +157,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 </section>
 
 <section id="stats" class="sheet" hidden>
-  <div class="top"><h2 id="st-title">Statystyki</h2><button id="st-close" type="button">Zamknij</button></div>
+  <div class="top"><h2 id="st-title">Statystyki</h2><button id="st-exp" type="button">Zapisz kopię</button><button id="st-imp" type="button">Wczytaj kopię</button><input id="st-file" type="file" accept=".json,application/json" hidden><button id="st-close" type="button">Zamknij</button></div>
   <div class="kpis">
     <div class="tile"><div class="lab">Treningi</div><div class="val" id="k-n">0</div></div>
     <div class="tile"><div class="lab">Dystans</div><div class="val"><span id="k-km">0</span><span class="unit">km</span></div></div>
@@ -169,7 +169,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
     <thead><tr><th>Miesiąc</th><th>Treningi</th><th>Dystans</th><th>Czas</th><th>Kcal</th><th>Śr. tempo /500 m</th><th>Najdłuższy</th></tr></thead>
     <tbody id="st-rows"></tbody>
   </table></div>
-  <p class="sub" style="margin:10px 0 0">Zapisane w tej przeglądarce na tym telefonie. Trening zapisuje się po Stop albo zmianie użytkownika (min. 100 m i 30 s).</p>
+  <p class="sub" style="margin:10px 0 0">Zapisane w tej przeglądarce na tym urządzeniu i zostają przy kolejnych wersjach apki. Trening zapisuje się po Stop albo zmianie użytkownika (min. 100 m i 30 s). „Zapisz kopię” pobiera plik z treningami i wzorcami; „Wczytaj kopię” dokłada je na innym urządzeniu albo po wyczyszczeniu danych (bez dubli).</p>
 </section>
 
 <script>
@@ -691,6 +691,31 @@ function showStats(){
   $('stats').hidden=false;
 }
 $('statsbtn').onclick=showStats; $('st-close').onclick=()=>{ $('stats').hidden=true; };
+// ---------- kopia danych (treningi, wzorce, ustawienia) ----------
+// Klucze 'wioslarz4.*' zostają takie same w każdej wersji apki – nie zmieniać prefiksu.
+$('st-exp').onclick=()=>{
+  const out={app:'wioslarz4',saved:new Date().toISOString(),data:{}};
+  try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith('wioslarz4.')) out.data[k]=localStorage.getItem(k); } }catch(e){}
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));
+  a.download='wioslarz-kopia-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); a.remove();
+};
+$('st-imp').onclick=()=>$('st-file').click();
+$('st-file').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{
+    const o=JSON.parse(await f.text()); if(!o||o.app!=='wioslarz4'||!o.data) throw 0;
+    let added=0;
+    for(const [k,v] of Object.entries(o.data)){
+      if(!k.startsWith('wioslarz4.')) continue;
+      if(k.endsWith('.hist')){                       // historia: scal po dacie startu
+        const cur=JSON.parse(localStorage.getItem(k)||'[]'), have=new Set(cur.map(w=>w.d));
+        for(const w of JSON.parse(v)||[]) if(w&&w.d&&!have.has(w.d)){ cur.push(w); have.add(w.d); added++; }
+        cur.sort((a,b)=>a.d-b.d); localStorage.setItem(k,JSON.stringify(cur));
+      } else if(localStorage.getItem(k)==null) localStorage.setItem(k,v);
+    }
+    computeRef(); showStats(); setStatus('Wczytano kopię: dodano '+added+' treningów.');
+  }catch(err){ setStatus('To nie jest plik kopii Wioślarza.'); }
+};
 
 // PWA: praca bez internetu (działa na hostingu https; w podglądzie claude.ai jest wyłączona)
 if('serviceWorker' in navigator && location.protocol==='https:'){
