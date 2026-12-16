@@ -55,10 +55,17 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(96px,14%,150px
 #bPause{background:var(--warn);border-color:var(--warn);color:#2b1d02}
 #bStop{background:var(--bad);border-color:var(--bad);color:#2e0904}
 #ctrl #bClose{flex:none;min-height:40px;font-size:clamp(13px,3.4vh,17px);background:var(--panel);border:3px solid var(--bad);color:var(--fg)}
-#connect{font-size:clamp(16px,4vh,22px);font-weight:800;padding:8px 28px;min-height:clamp(40px,8vh,56px);min-width:clamp(120px,14vw,200px);border-radius:12px;border-width:2px}
+#status{display:none}
+header{min-height:clamp(44px,9vh,64px)}
+header>#connect{flex:0 0 36%;font-size:clamp(15px,3.4vh,20px);font-weight:800;white-space:normal;line-height:1.15;padding:6px 14px;min-height:clamp(40px,8vh,56px);border-radius:12px;border-width:2px}
+header>button:not(#connect){flex:1 1 auto;font-size:clamp(13px,2.9vh,17px);font-weight:700;min-height:clamp(40px,8vh,56px);border-radius:12px;padding:6px 4px}
+header>#fs{flex:0 0 clamp(44px,8vh,56px)}
+body.disc header>#connect{background:var(--accent);color:#04211e;border-color:var(--accent)}
+body.conn header>#connect{background:#14402f;border-color:var(--good);color:var(--good);cursor:default}
+body.conn #cTxt::before{content:"● "}
 @keyframes blink{50%{opacity:.25}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(63,208,194,.9)}50%{box-shadow:0 0 0 8px rgba(63,208,194,0)}}
-body.disc #status{color:var(--warn);font-weight:700;animation:blink 1.2s ease-in-out infinite}
+body.disc #cTxt{animation:blink 1.2s ease-in-out infinite}
 body.disc #connect{animation:pulse 1.2s ease-out infinite}
 #gauges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.5vw,16px);min-height:0}
 .g{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0}
@@ -116,9 +123,9 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.5</span>
+  <span id="ver">v4.6</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
-  <button id="connect" class="primary" type="button">Połącz</button>
+  <button id="connect" class="primary" type="button"><span id="cTxt">Niepołączony · włącz wioślarza i naciśnij tutaj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
   <button id="refbtn" type="button" title="Wzorzec (czerwona kreska)">Wzorzec</button>
   <button id="statsbtn" type="button">Statystyki</button>
@@ -206,7 +213,7 @@ function fmtTime(sec){ if(sec==null||!isFinite(sec)) return '–:––';
   sec=Math.max(0,Math.round(sec)); const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), x=String(sec%60).padStart(2,'0');
   return h? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`; }
 function fmtPace(p){ return (!p||p<=0||p>=3600) ? '–:––' : fmtTime(p); }
-function setStatus(t,cls){ $('status').textContent=t; if(cls!==undefined) $('dot').className='dot'+(cls?' '+cls:''); }
+function setStatus(t,cls){ $('status').textContent=t; $('cTxt').textContent = (/^Niepołączony|Nie wybrano|Rozłączono|Demo zatrzymane/.test(t) && !(device&&device.gatt&&device.gatt.connected)) ? 'Niepołączony · włącz wioślarza i naciśnij tutaj' : t; if(cls!==undefined) $('dot').className='dot'+(cls?' '+cls:''); }
 function elapsed(){ return (activeMs + (st==='run' ? Date.now()-runSince : 0))/1000; }
 
 // ---------- wzorzec: średnia z 5 ostatnich treningów albo ręczny ----------
@@ -331,7 +338,7 @@ function buildGauges(){
 }
 function frac(sc,v){ return (v-sc.min)/(sc.max-sc.min); }
 function renderGauges(){
-  document.body.classList.toggle('disc', !demoTimer && !(device&&device.gatt&&device.gatt.connected));
+  const _c=!!(device&&device.gatt&&device.gatt.connected); document.body.classList.toggle('disc', !demoTimer && !_c); document.body.classList.toggle('conn', _c);
   for(const g of G){
     const sc=g.scale(), v=g.now(), r=g.ref();
     const key=sc.min+'|'+sc.max;
@@ -483,8 +490,7 @@ async function attach(){
       fsLast=e.target.value.getUint8(0); fsAt=Date.now();
       logRaw('status licznika: '+v); }); await fs.startNotifications(); }catch(e){}
   cpControl=false;
-  setStatus('Połączono: '+(device.name||'wioślarz')+'. Naciśnij Start.','on');
-  $('connect').textContent='Rozłącz'; $('connect').classList.remove('primary');
+  setStatus('Połączono: '+(device.name||'wioślarz'),'on');
   keepAwake();
 }
 async function connect(){
@@ -514,7 +520,6 @@ async function autoConnect(){
   }catch(e){ device=null; setStatus('Niepołączony. Naciśnij Start albo Połącz.',''); return false; }
 }
 async function onDisc(){
-  $('connect').textContent='Połącz'; $('connect').classList.add('primary');
   if(manualStop||!device){ setStatus('Rozłączono.',''); return; }
   pauseWorkout();
   for(let i=1;i<=5;i++){
@@ -657,10 +662,8 @@ $('bClose').onclick=()=>{
 $('bStop').onclick=()=>stopWorkout(true);
 $('sum-close').onclick=()=>{ $('sum').hidden=true; };
 $('sum-again').onclick=()=>{ $('sum').hidden=true; startWorkout(); };
-$('connect').onclick=()=>{
-  if(device&&device.gatt.connected){ manualStop=true; device.gatt.disconnect(); try{wakeLock&&wakeLock.release()}catch(e){} }
-  else connect();
-};
+// Połączony: przycisk tylko pokazuje stan (rozłącza Zamknij)
+$('connect').onclick=()=>{ if(!(device&&device.gatt&&device.gatt.connected) && !demoTimer) connect(); };
 $('demo').onclick=()=> demoTimer?(stopWorkout(false),stopDemo(),st='idle',renderCtrl()):startDemo();
 $('raw-btn').onclick=()=>{ $('raw').hidden=!$('raw').hidden; };
 $('fs').onclick=async()=>{
