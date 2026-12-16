@@ -142,7 +142,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.9</span>
+  <span id="ver">v4.10</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="connect" class="primary" type="button"><span id="cTxt">Niepołączony · włącz wioślarza i naciśnij tutaj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
@@ -200,7 +200,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
 </section>
 
 <section id="stats" class="sheet" hidden>
-  <div class="top"><h2 id="st-title">Statystyki</h2><button id="st-drive" type="button" class="primary">Wyślij na Dysk</button><button id="st-exp" type="button">Zapisz kopię</button><button id="st-imp" type="button">Wczytaj kopię</button><input id="st-file" type="file" accept=".json,application/json" hidden><button id="st-close" type="button">Zamknij</button></div>
+  <div class="top"><h2 id="st-title">Statystyki</h2><button id="st-drive" type="button" class="primary">Wyślij na Dysk</button><button id="st-exp" type="button">Zapisz kopię</button><button id="st-imp" type="button">Wczytaj kopię</button><input id="st-file" type="file" accept=".json,.txt,application/json,text/plain" hidden><button id="st-close" type="button">Zamknij</button></div>
   <div class="kpis">
     <div class="tile"><div class="lab">Treningi</div><div class="val" id="k-n">0</div></div>
     <div class="tile"><div class="lab">Dystans</div><div class="val"><span id="k-km">0</span><span class="unit">km</span></div></div>
@@ -303,7 +303,7 @@ function ingest(r){
   }
   // zapas: licznik nie podaje dystansu (stoi na 0) – licz z tempa licznika
   if(r.pace>0 && r.pace<3600) lastRowerPace=r.pace;
-  if(st==='run' && !sawRowerDist && now-lastDistAt>4000 && lastRowerPace && lastStrokeAt && now-lastStrokeAt<5000 && lastIntegAt){
+  if(st==='run' && !sawRowerDist && now-lastDistAt>4000 && lastRowerPace && ((lastStrokeAt && now-lastStrokeAt<5000) || (r.spm??s.spm)>0) && lastIntegAt){
     const dt=(now-lastIntegAt)/1000; if(dt>0 && dt<5){ acc.dist+=dt*500/lastRowerPace; distFromPace=true; }
   }
   lastIntegAt=now;
@@ -847,8 +847,9 @@ function backupBlob(){
 }
 // Dysk: arkusz udostępniania Androida → „Dysk” → folder CLAUDE Online/Wioslarz/Dane (oba konta M i P w jednym pliku)
 $('st-drive').onclick=async()=>{
-  const name='wioslarz-dane-'+new Date().toISOString().slice(0,16).replace(':','-')+'.json';
-  const f=new File([backupBlob()],name,{type:'application/json'});
+  // Chrome na Androidzie nie udostępnia plików .json – wysyłamy ten sam JSON jako .txt
+  const name='wioslarz-dane-'+new Date().toISOString().slice(0,16).replace(':','-')+'.txt';
+  const f=new File([backupBlob()],name,{type:'text/plain'});
   try{
     if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:name}); setStatus('Wysłano: wybierz „Dysk” i folder Wioslarz/Dane.'); return; }
   }catch(e){ if(e.name==='AbortError') return; }
