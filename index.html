@@ -54,7 +54,12 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(96px,14%,150px
 #bStart{background:var(--good);border-color:var(--good);color:#06240e}
 #bPause{background:var(--warn);border-color:var(--warn);color:#2b1d02}
 #bStop{background:var(--bad);border-color:var(--bad);color:#2e0904}
-#ctrl #bClose{flex:none;min-height:40px;font-size:clamp(13px,3.4vh,17px);background:var(--panel);border-color:var(--muted);color:var(--fg)}
+#ctrl #bClose{flex:none;min-height:40px;font-size:clamp(13px,3.4vh,17px);background:var(--panel);border:3px solid var(--bad);color:var(--fg)}
+#connect{font-size:clamp(16px,4vh,22px);font-weight:800;padding:8px 28px;min-height:clamp(40px,8vh,56px);min-width:clamp(120px,14vw,200px);border-radius:12px;border-width:2px}
+@keyframes blink{50%{opacity:.25}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(63,208,194,.9)}50%{box-shadow:0 0 0 8px rgba(63,208,194,0)}}
+body.disc #status{color:var(--warn);font-weight:700;animation:blink 1.2s ease-in-out infinite}
+body.disc #connect{animation:pulse 1.2s ease-out infinite}
 #gauges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.5vw,16px);min-height:0}
 .g{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0}
 .gt{font:800 clamp(15px,4.6vh,30px) var(--num);color:var(--title);text-transform:uppercase;text-align:center;line-height:1.05;letter-spacing:.02em;flex:none;min-height:2.1em;display:flex;align-items:flex-end;justify-content:center;text-shadow:0 0 6px rgba(0,0,0,.9)}
@@ -111,8 +116,9 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.4</span>
+  <span id="ver">v4.5</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
+  <button id="connect" class="primary" type="button">Połącz</button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
   <button id="refbtn" type="button" title="Wzorzec (czerwona kreska)">Wzorzec</button>
   <button id="statsbtn" type="button">Statystyki</button>
@@ -120,7 +126,6 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
   <button id="raw-btn" type="button" title="Surowe dane">HEX</button>
   <button id="cptest" type="button" title="Sprawdź, czy licznik wioślarza przyjmuje polecenia">Test licznika</button>
   <button id="fs" type="button" aria-label="Pełny ekran">⛶</button>
-  <button id="connect" class="primary" type="button">Połącz</button>
 </header>
 
 <main>
@@ -326,6 +331,7 @@ function buildGauges(){
 }
 function frac(sc,v){ return (v-sc.min)/(sc.max-sc.min); }
 function renderGauges(){
+  document.body.classList.toggle('disc', !demoTimer && !(device&&device.gatt&&device.gatt.connected));
   for(const g of G){
     const sc=g.scale(), v=g.now(), r=g.ref();
     const key=sc.min+'|'+sc.max;
