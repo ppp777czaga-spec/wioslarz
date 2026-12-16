@@ -62,8 +62,8 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(96px,14%,150px
 .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--good);transition:height .3s}
 .refl{position:absolute;left:0;right:0;height:3px;margin-bottom:-1px;background:var(--ref);display:none}
 .tick{position:absolute;left:0;right:0;height:0;border-top:1px solid rgba(232,243,242,.22)}
-.tick span{position:absolute;left:0;right:0;transform:translateY(-110%);text-align:center;font:700 clamp(13px,3.6vh,22px) var(--num);color:var(--scale);text-shadow:0 0 3px #000,0 0 3px #000;font-variant-numeric:tabular-nums}
-.vb{border:1px solid var(--muted);border-radius:7px;padding:1px 8px;font:700 clamp(14px,4.4vh,24px) var(--num);color:var(--scale);white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+.tick span{position:absolute;left:0;right:0;transform:translateY(-110%);text-align:center;font:800 clamp(17px,5.2vh,34px) var(--num);color:var(--scale);-webkit-text-stroke:5px #000;paint-order:stroke fill;text-shadow:0 0 4px #000;font-variant-numeric:tabular-nums}
+.vb{border:1px solid var(--muted);border-radius:7px;padding:1px 8px;font:800 clamp(18px,5.6vh,36px) var(--num);color:var(--scale);white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 .vb.up{border-color:var(--good)}
 .rv{font-size:clamp(12px,3vh,18px);color:#b7cfd1;white-space:nowrap;flex:none}
 #ver{font-size:12px;color:var(--muted);flex:none}
@@ -110,7 +110,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.2</span>
+  <span id="ver">v4.3</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
   <button id="refbtn" type="button" title="Wzorzec (czerwona kreska)">Wzorzec</button>
@@ -277,7 +277,7 @@ function ingest(r){
 
 
 // ---------- kolumny (bargrafy) ----------
-const IN0=6, INR=88;                         // margines skali u góry i u dołu [%]
+const IN0=5, INR=82;                         // margines skali u góry i u dołu [%]
 const pos=f=>IN0+Math.min(1,Math.max(0,f))*INR;
 const live=()=>st==='run';
 function timeMax(t){ return raceMin>0 ? raceMin*60 : Math.max(600,Math.ceil((t+1)/600)*600); }
