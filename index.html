@@ -112,6 +112,25 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
   text-align:center;font-size:20px;padding:24px;color:var(--muted)}
 @media (orientation:portrait) and (max-width:700px){#rotate{display:flex}}
 #rotate button{margin-top:16px}
+#ctrl #bInt{flex:none;min-height:clamp(44px,9vh,64px);font-size:clamp(15px,3.6vh,20px);font-weight:800;background:#4c1d95;border:2px solid #a78bfa;color:#ede9fe}
+#phase{display:flex;align-items:center;gap:18px;border-radius:14px;padding:4px 18px;font-family:var(--num);font-weight:800;color:#fff;flex:none}
+#phase[hidden]{display:none}
+#phase .n{font-size:clamp(24px,6vh,44px);letter-spacing:.04em}
+#phase .t{font-size:clamp(28px,7vh,52px);margin-left:auto;font-variant-numeric:tabular-nums}
+#phase .r{font:700 clamp(14px,3vh,20px) system-ui;opacity:.9}
+#phase .met{display:flex;align-items:center;gap:10px;font:800 clamp(15px,3.2vh,22px) system-ui;background:rgba(0,0,0,.25);border-radius:12px;padding:4px 14px}
+#phase .dot2{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.25);transition:background .05s}
+#phase .dot2.on{background:#fff;box-shadow:0 0 14px #fff}
+#phase.fast{background:#c2410c} #phase.slow{background:#1d4ed8}
+body.fastB{box-shadow:inset 0 0 0 6px #f97316} body.slowB{box-shadow:inset 0 0 0 6px #3b82f6}
+.presets{display:flex;gap:10px;margin-bottom:10px}.presets button{flex:1;font-size:17px;padding:12px 6px;border-width:2px}
+.presets button.on{border-color:var(--accent);color:var(--accent)}
+.irow{display:grid;grid-template-columns:240px auto;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 18px;margin-bottom:8px}
+.irow .l{font:700 19px system-ui}
+.irow .pm{display:flex;align-items:center;gap:14px}
+.irow .pm b{font:800 34px var(--num);min-width:140px;text-align:center;color:var(--scale)}
+.irow .pm button{width:64px;height:50px;font-size:26px}
+button.go{width:100%;background:var(--good);border-color:var(--good);color:#06240e;font-size:24px;font-weight:800;padding:14px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -123,7 +142,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.6</span>
+  <span id="ver">v4.7</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="connect" class="primary" type="button"><span id="cTxt">Niepołączony · włącz wioślarza i naciśnij tutaj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
@@ -135,10 +154,12 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
   <button id="fs" type="button" aria-label="Pełny ekran">⛶</button>
 </header>
 
+<div id="phase" hidden><span class="n" id="phN">SZYBKO</span><span class="r" id="phR">runda 1 z 10</span><span class="met"><span class="dot2" id="phD"></span><span id="phM">tempomat 28 /min</span></span><span class="t" id="phT">1:00</span></div>
 <main>
   <div id="left">
     <div class="kc"><div class="lab">Kalorie</div><div class="v" id="kcal">0</div></div>
     <div id="ctrl">
+      <button id="bInt" type="button">⇅ Interwały</button>
       <button id="bStart" type="button">Start</button>
       <button id="bPause" type="button">Pauza</button>
       <button id="bStop" type="button">Stop</button>
@@ -150,6 +171,13 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 </main>
 <div id="raw" hidden></div>
 
+<section id="isetup" class="sheet" hidden>
+  <div class="top"><h2>Trening interwałowy</h2><button id="is-off" type="button">Zwykły trening</button><button id="is-close" type="button">Zamknij</button></div>
+  <div class="presets" id="is-pre"></div>
+  <div id="is-rows"></div>
+  <button id="is-go" type="button" class="go">Start interwałów</button>
+  <p class="sub" style="margin:8px 0 0">Tempomat pika w rytmie pociągnięć – ciągnij na każde piknięcie. 3 s przed zmianą fazy odliczanie, zmiana fazy: inny dźwięk i kolor. Pauza zatrzymuje też tempomat.</p>
+</section>
 <section id="sum" class="sheet" hidden>
   <div class="top"><h2 id="sum-title">Trening zakończony</h2><button id="sum-close" type="button">Zamknij</button><button id="sum-again" type="button" class="primary">Nowy start</button></div>
   <div id="sum-res"></div>
@@ -160,6 +188,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
     <div class="tile"><div class="lab">Śr. moc</div><div class="val"><span id="s-w">–</span><span class="unit">W</span></div></div>
     <div class="tile"><div class="lab">Kalorie</div><div class="val"><span id="s-k">0</span><span class="unit">kcal</span></div></div>
   </div>
+  <div class="tw" id="sum-int"></div>
   <p class="sub" id="sum-note" style="margin:0"></p>
 </section>
 
@@ -205,6 +234,8 @@ let acc={dist:0,kcal:0,powSum:0,powN:0,spmSum:0,spmN:0};
 let prevRawDist=null, lastDistAt=0, lastPowAt=0, lastStrokeAt=0, win=[];
 let activeMs=0, runSince=0, workoutStart=0;
 let raceMin = store.get(ukey('raceMin'), 15);   // czas wyścigu w minutach, 0 = bez limitu
+let intvRun=null;   // trening interwałowy w toku: {fastS,fastSpm,slowS,slowSpm,rounds,total}
+const RM=()=> intvRun ? intvRun.total/60 : raceMin;
 const REF0={pace:140, spm:24, power:130};
 let ref={...REF0}, refInfo='';
 function sizeCanvas(){}
@@ -294,15 +325,15 @@ function ingest(r){
 const IN0=5, INR=82;                         // margines skali u góry i u dołu [%]
 const pos=f=>IN0+Math.min(1,Math.max(0,f))*INR;
 const live=()=>st==='run';
-function timeMax(t){ return raceMin>0 ? raceMin*60 : Math.max(600,Math.ceil((t+1)/600)*600); }
+function timeMax(t){ return RM()>0 ? RM()*60 : Math.max(600,Math.ceil((t+1)/600)*600); }
 function niceUp(v){ const steps=[500,1000,1500,2000,3000,4000,5000,6000,8000,10000,15000,20000]; for(const x of steps) if(v<=x) return x; return Math.ceil(v/5000)*5000; }
 const G=[
   {k:'time', title:'Czas', hl:true,
-   scale(){ const t=elapsed(), mx=timeMax(t), m=mx/60, n=[5,4,3,6].find(k=>m%k===0)||4; return {min:0,max:mx,n,lab:v=>String(Math.round(v/60))}; },
+   scale(){ const t=elapsed(), mx=timeMax(t), m=mx/60, n=[5,4,3,6].find(k=>m%k===0)||4; return {min:0,max:mx,n,lab:v=> m%1 ? fmtTime(v) : String(Math.round(v/60))}; },
    now(){ return st==='idle'||st==='count'?null:elapsed(); },
-   ref(){ return raceMin>0?raceMin*60:null; },
+   ref(){ return RM()>0?RM()*60:null; },
    box(v){ return fmtTime(v??0); },
-   sub(){ const t=elapsed(); return raceMin>0 ? 'zostało '+fmtTime(Math.max(0,raceMin*60-t)) : 'bez limitu'; }},
+   sub(){ const t=elapsed(); return RM()>0 ? 'zostało '+fmtTime(Math.max(0,RM()*60-t)) : 'bez limitu'; }},
   {k:'pace', title:'Tempo<br>/500 m', inv:true,
    scale(){ return {min:ref.pace+40,max:ref.pace-40,lab:v=>fmtPace(v)}; },
    now(){ return live()?curPace():null; },
@@ -317,13 +348,13 @@ const G=[
    ref(){ return ref.power; }, box(v){ return v==null?'–':Math.round(v)+' W'; }, sub(){ return 'wzorzec '+ref.power+' W'; }},
   {k:'dist', title:'Dystans<br>[m]',
    plan(){ return elapsed()*500/ref.pace; },
-   scale(){ const goal=raceMin>0?raceMin*60*500/ref.pace:0;
+   scale(){ const goal=RM()>0?RM()*60*500/ref.pace:0;
      const mx = goal ? Math.max(goal, acc.dist) : niceUp(Math.max(acc.dist,this.plan())*1.15+1);
      return {min:0,max:mx,lab:v=>String(Math.round(v/10)*10)}; },
    now(){ return st==='idle'||st==='count'?null:acc.dist; },
    ref(){ return st==='idle'||st==='count'?null:this.plan(); },
    box(v){ if(v==null) return '0 m'; const d=Math.round(v-this.plan()); return Math.floor(v)+' m · '+(d>=0?'+':'−')+Math.abs(d); },
-   sub(){ return raceMin>0 ? 'cel '+Math.round(raceMin*60*500/ref.pace)+' m' : 'plan '+Math.round(this.plan())+' m'; }}
+   sub(){ return RM()>0 ? 'cel '+Math.round(RM()*60*500/ref.pace)+' m' : 'plan '+Math.round(this.plan())+' m'; }}
 ];
 function buildGauges(){
   const box=$('gauges'); box.textContent='';
@@ -360,7 +391,8 @@ function renderGauges(){
     g.el.rv.textContent=g.sub();
   }
   $('kcal').textContent=Math.round(acc.kcal);
-  $('racelen').textContent = raceMin ? raceMin+' min' : 'bez limitu';
+  $('racelen').textContent = intvRun ? 'Interwały' : raceMin ? raceMin+' min' : 'bez limitu';
+  intvTick();
   $('uM').classList.toggle('sel',user==='M'); $('uP').classList.toggle('sel',user==='P');
 }
 const renderTiles=renderGauges;
@@ -372,12 +404,14 @@ function renderCtrl(){
   b.classList.toggle('off', !(st==='idle'||st==='done'||st==='pause'));
   p.classList.toggle('off', st!=='run');
   x.classList.toggle('off', !(st==='run'||st==='pause'||st==='count'));
+  $('bInt').classList.toggle('off', st==='run'||st==='pause'||st==='count');
   renderGauges();
 }
 
 let lastDraw=0;
 function loop(ts){
-  if(st==='run' && raceMin>0 && elapsed()>=raceMin*60){ activeMs=raceMin*60000-(Date.now()-runSince); stopWorkout(true); }
+  intvBeat();
+  if(st==='run' && RM()>0 && elapsed()>=RM()*60){ activeMs=RM()*60000-(Date.now()-runSince); stopWorkout(true); }
   if(ts-lastDraw>250){ renderGauges(); lastDraw=ts; }
   requestAnimationFrame(loop);
 }
@@ -407,7 +441,7 @@ function beginRun(){
   st='run'; runSince=Date.now(); workoutStart=runSince; lastDistAt=0;
   setStatus(demoTimer?'Tryb demo: trening trwa.':(device&&device.gatt.connected?'Połączono. Trening trwa.':'Trening trwa, ale wioślarz nie jest połączony.'));
   keepAwake(); renderCtrl();
-  (async()=>{ await cpCmd([0x01]); if(raceMin>0 && store.get('cpTime',false)){ const sec=raceMin*60; await cpCmd([0x0d, sec&255, sec>>8]); } await cpCmd([0x07]); })();   // licznik: reset + cel czasu + start
+  (async()=>{ await cpCmd([0x01]); if(RM()>0 && store.get('cpTime',false)){ const sec=RM()*60; await cpCmd([0x0d, sec&255, sec>>8]); } await cpCmd([0x07]); })();   // licznik: reset + cel czasu + start
 }
 function startWorkout(){
   if(st==='run'||st==='count') return;
@@ -442,6 +476,7 @@ function stopWorkout(showSummary){
   st='done'; cpCmd([0x08,0x01]); soundEnd();
   const t=elapsed(), w=curWorkout(), refUsed={...ref}, saved=saveWorkout(w,user);
   store.set('cur',null);
+  if(intvRun && iSeg && iSeg.fast){ iStats.push({r:iSeg.r+1, d:Math.round(acc.dist-iSeg.d0), spm:iSeg.n?Math.round(iSeg.spm/iSeg.n*10)/10:null}); iSeg=null; }
   if(showSummary) showSum(t, saved, refUsed);
   if(demoTimer) stopDemo();
   computeRef(); renderCtrl();
@@ -459,6 +494,12 @@ function showSum(t,saved,r){
   $('sum-note').textContent = demoTimer ? 'Tryb demo: trening nie został zapisany.'
     : saved ? 'Zapisano. Trening wchodzi do średniej z 5, z której liczy się wzorzec.'
     : 'Za krótki trening, żeby go zapisać (min. 100 m i 30 s).';
+  const si=$('sum-int'); si.textContent='';
+  if(intvRun && iStats.length){
+    let h='<table><thead><tr><th>Runda (szybko)</th><th>Dystans</th><th>Śr. wiosła/min</th><th>Tempomat</th></tr></thead><tbody>';
+    for(const x of iStats) h+='<tr><td>'+x.r+'</td><td>'+x.d+' m</td><td>'+(x.spm??'–')+'</td><td>'+intvRun.fastSpm+'</td></tr>';
+    si.innerHTML=h+'</tbody></table>';
+  }
   $('sum').hidden=false;
 }
 
@@ -640,6 +681,75 @@ $('refbtn').onclick=()=>{ if(st==='run'||st==='count'){ setStatus('Wzorzec zmien
 $('ref-close').onclick=()=>{ $('refs').hidden=true; renderGauges(); };
 $('ref-auto').onclick=()=>{ store.set(ukey('refManual'),null); showRefs(); renderGauges(); };
 
+
+// ---------- trening interwałowy z tempomatem ----------
+const IPRE=[{n:'1 min szybko / 1 min wolno ×10',fastS:60,fastSpm:28,slowS:60,slowSpm:20,rounds:10},
+            {n:'30 s / 30 s ×15',fastS:30,fastSpm:30,slowS:30,slowSpm:20,rounds:15},
+            {n:'2 min / 1 min ×6',fastS:120,fastSpm:26,slowS:60,slowSpm:20,rounds:6}];
+let icfg=store.get(ukey('intv'),{...IPRE[0]});
+const IROWS=[{k:'fastS',l:'Szybko – czas',st:10,min:10,max:600,f:v=>fmtTime(v)},
+             {k:'fastSpm',l:'Szybko – tempomat',st:1,min:14,max:40,f:v=>v+' /min'},
+             {k:'slowS',l:'Wolno – czas',st:10,min:10,max:600,f:v=>fmtTime(v)},
+             {k:'slowSpm',l:'Wolno – tempomat',st:1,min:12,max:36,f:v=>v+' /min'},
+             {k:'rounds',l:'Liczba rund',st:1,min:1,max:30,f:v=>String(v)}];
+function showISetup(){
+  const pre=$('is-pre'); pre.textContent='';
+  IPRE.forEach(p=>{ const b=document.createElement('button'); b.type='button'; b.textContent=p.n;
+    if(['fastS','fastSpm','slowS','slowSpm','rounds'].every(k=>p[k]===icfg[k])) b.classList.add('on');
+    b.onclick=()=>{ icfg={...p}; store.set(ukey('intv'),icfg); showISetup(); }; pre.appendChild(b); });
+  const rows=$('is-rows'); rows.textContent='';
+  for(const d of IROWS){
+    const r=document.createElement('div'); r.className='irow';
+    r.innerHTML='<div class="l"></div><div class="pm"><button type="button">−</button><b></b><button type="button">+</button></div>';
+    r.querySelector('.l').textContent=d.l; r.querySelector('b').textContent=d.f(icfg[d.k]);
+    const [m,pl]=r.querySelectorAll('button');
+    m.onclick=()=>{ icfg[d.k]=Math.max(d.min,icfg[d.k]-d.st); store.set(ukey('intv'),icfg); showISetup(); };
+    pl.onclick=()=>{ icfg[d.k]=Math.min(d.max,icfg[d.k]+d.st); store.set(ukey('intv'),icfg); showISetup(); };
+    rows.appendChild(r);
+  }
+  $('is-go').textContent='Start interwałów · razem '+fmtTime(icfg.rounds*(icfg.fastS+icfg.slowS));
+  $('isetup').hidden=false;
+}
+let iPh=null, iNext=0, iDotT=0, iCnt=-1, iStats=[], iSeg=null;
+function intvPhase(){
+  const c=intvRun, t=elapsed(), cyc=c.fastS+c.slowS, r=Math.min(c.rounds-1,Math.floor(t/cyc)), x=t-r*cyc;
+  const fast=x<c.fastS; return {r, fast, left: fast? c.fastS-x : cyc-x, spm: fast? c.fastSpm : c.slowSpm};
+}
+function intvTick(){                         // pas fazy i kolor ramki (co 250 ms)
+  const on=!!intvRun && st!=='idle';
+  $('phase').hidden=!on; document.body.classList.toggle('fastB',false); document.body.classList.toggle('slowB',false);
+  if(!on) return;
+  if(st==='count'){ $('phN').textContent='ZA CHWILĘ'; $('phase').className='fast'; $('phT').textContent=''; return; }
+  const p=intvPhase();
+  $('phase').className=p.fast?'fast':'slow'; document.body.classList.add(p.fast?'fastB':'slowB');
+  $('phN').textContent=st==='pause'?'PAUZA':(p.fast?'SZYBKO':'WOLNO');
+  $('phR').textContent='runda '+(p.r+1)+' z '+intvRun.rounds;
+  $('phM').textContent='tempomat '+p.spm+' /min';
+  $('phT').textContent=st==='done'?'koniec':fmtTime(Math.ceil(p.left));
+}
+function intvBeat(){                         // tempomat, sygnały zmiany fazy, statystyka rund
+  if(!intvRun || st!=='run') return;
+  const p=intvPhase(), now=performance.now(), key=p.r+(p.fast?'f':'s');
+  if(key!==iPh){                             // nowa faza
+    if(iSeg && iSeg.fast){ iStats.push({r:iSeg.r+1, d:Math.round(acc.dist-iSeg.d0), spm:iSeg.n?Math.round(iSeg.spm/iSeg.n*10)/10:null}); }
+    if(iPh!==null){ if(p.fast){ beep(1320,180); beep(1760,350,220); vib([200,100,200]); } else { beep(520,600,0,.4); vib(500); } }
+    iPh=key; iSeg={r:p.r, fast:p.fast, d0:acc.dist, spm:0, n:0}; iNext=now+400; iCnt=-1;
+  }
+  if(iSeg && s.spm>0){ iSeg.spm+=s.spm; iSeg.n++; }
+  const sec=Math.ceil(p.left);
+  if(sec<=3 && sec>=1 && sec!==iCnt && elapsed()<intvRun.total-0.5){ iCnt=sec; beep(880,120,0,.3); }
+  if(now>=iNext){ beep(p.fast?1100:760,60,0,.5); iNext+=60000/p.spm; if(iNext<now) iNext=now+60000/p.spm;
+    $('phD').classList.add('on'); iDotT=now; }
+  if(iDotT && now-iDotT>140){ $('phD').classList.remove('on'); iDotT=0; }
+}
+$('bInt').onclick=()=>{ if(st==='run'||st==='pause'||st==='count') return; showISetup(); };
+$('is-close').onclick=()=>{ $('isetup').hidden=true; };
+$('is-off').onclick=()=>{ intvRun=null; $('isetup').hidden=true; renderCtrl(); setStatus('Zwykły trening ('+(raceMin?raceMin+' min':'bez limitu')+').'); };
+$('is-go').onclick=()=>{
+  intvRun={...icfg,total:icfg.rounds*(icfg.fastS+icfg.slowS)}; iPh=null; iSeg=null; iStats=[];
+  $('isetup').hidden=true; if(st==='done') st='idle'; renderCtrl(); $('bStart').onclick();
+};
+
 // ---------- sterowanie ----------
 // Start bez połączenia: najpierw okno wyboru wioślarza (jedno kliknięcie „Sparuj”), potem odliczanie
 $('bStart').onclick=async()=>{
@@ -660,8 +770,8 @@ $('bClose').onclick=()=>{
   setTimeout(()=>setStatus('Zapisano i rozłączono. Zamknij apkę gestem (przycisk ostatnich aplikacji).',''),300);
 };
 $('bStop').onclick=()=>stopWorkout(true);
-$('sum-close').onclick=()=>{ $('sum').hidden=true; };
-$('sum-again').onclick=()=>{ $('sum').hidden=true; startWorkout(); };
+$('sum-close').onclick=()=>{ $('sum').hidden=true; if(intvRun){ intvRun=null; st='idle'; resetWorkout(); renderCtrl(); } };
+$('sum-again').onclick=()=>{ $('sum').hidden=true; if(intvRun){ iPh=null; iSeg=null; iStats=[]; } startWorkout(); };
 // Połączony: przycisk tylko pokazuje stan (rozłącza Zamknij)
 $('connect').onclick=()=>{ if(!(device&&device.gatt&&device.gatt.connected) && !demoTimer) connect(); };
 $('demo').onclick=()=> demoTimer?(stopWorkout(false),stopDemo(),st='idle',renderCtrl()):startDemo();
@@ -685,6 +795,7 @@ $('uM').onclick=()=>switchUser('M'); $('uP').onclick=()=>switchUser('P');
 const RL=[5,10,15,20,30,0];
 $('racelen').onclick=()=>{
   if(st==='run'||st==='pause'||st==='count'){ setStatus('Czas wyścigu zmienisz po Stop.'); return; }
+  if(intvRun){ intvRun=null; renderGauges(); setStatus('Zwykły trening ('+(raceMin?raceMin+' min':'bez limitu')+').'); return; }
   raceMin=RL[(RL.indexOf(raceMin)+1)%RL.length]; store.set(ukey('raceMin'),raceMin); renderGauges();
   setStatus(raceMin ? 'Wyścig: '+raceMin+' min. Apka sama zakończy trening po tym czasie.' : 'Wyścig bez limitu czasu.');
 };
