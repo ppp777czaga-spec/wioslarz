@@ -56,7 +56,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(96px,14%,150px
 #bStop{background:var(--bad);border-color:var(--bad);color:#2e0904}
 #gauges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.5vw,16px);min-height:0}
 .g{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0}
-.gt{font:700 clamp(10px,2.6vh,14px) var(--ui);color:var(--title);text-transform:uppercase;text-align:center;line-height:1.1;letter-spacing:.03em;flex:none;min-height:2.2em;display:flex;align-items:flex-end}
+.gt{font:800 clamp(15px,4.6vh,30px) var(--num);color:var(--title);text-transform:uppercase;text-align:center;line-height:1.05;letter-spacing:.02em;flex:none;min-height:2.1em;display:flex;align-items:flex-end;justify-content:center;text-shadow:0 0 6px rgba(0,0,0,.9)}
 .col{position:relative;flex:1;min-height:0;width:min(100%,130px);border:3px solid var(--colb);border-radius:10px;background:var(--well);overflow:hidden}
 .col.hl{border-color:var(--accent)}
 .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--good);transition:height .3s}
@@ -65,7 +65,8 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(96px,14%,150px
 .tick span{position:absolute;left:0;right:0;transform:translateY(-110%);text-align:center;font:700 clamp(10px,2.6vh,15px) var(--num);color:var(--scale);text-shadow:0 0 3px #000,0 0 3px #000;font-variant-numeric:tabular-nums}
 .vb{border:1px solid var(--muted);border-radius:7px;padding:1px 8px;font:700 clamp(14px,4.4vh,24px) var(--num);color:var(--scale);white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 .vb.up{border-color:var(--good)}
-.rv{font-size:clamp(10px,2.4vh,13px);color:var(--muted);white-space:nowrap;flex:none}
+.rv{font-size:clamp(12px,3vh,18px);color:#b7cfd1;white-space:nowrap;flex:none}
+#ver{font-size:12px;color:var(--muted);flex:none}
 #count[hidden]{display:none}
 #count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
   font-family:var(--num);font-weight:700;font-size:clamp(60px,30vh,200px);color:var(--fg);text-shadow:0 4px 30px rgba(0,0,0,.8)}
@@ -109,6 +110,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
+  <span id="ver">v4.1</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
   <button id="refbtn" type="button" title="Wzorzec (czerwona kreska)">Wzorzec</button>
