@@ -54,6 +54,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(96px,14%,150px
 #bStart{background:var(--good);border-color:var(--good);color:#06240e}
 #bPause{background:var(--warn);border-color:var(--warn);color:#2b1d02}
 #bStop{background:var(--bad);border-color:var(--bad);color:#2e0904}
+#ctrl #bClose{flex:none;min-height:40px;font-size:clamp(13px,3.4vh,17px);background:var(--panel);border-color:var(--muted);color:var(--fg)}
 #gauges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.5vw,16px);min-height:0}
 .g{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0}
 .gt{font:800 clamp(15px,4.6vh,30px) var(--num);color:var(--title);text-transform:uppercase;text-align:center;line-height:1.05;letter-spacing:.02em;flex:none;min-height:2.1em;display:flex;align-items:flex-end;justify-content:center;text-shadow:0 0 6px rgba(0,0,0,.9)}
@@ -110,7 +111,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.3</span>
+  <span id="ver">v4.4</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
   <button id="refbtn" type="button" title="Wzorzec (czerwona kreska)">Wzorzec</button>
@@ -129,6 +130,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
       <button id="bStart" type="button">Start</button>
       <button id="bPause" type="button">Pauza</button>
       <button id="bStop" type="button">Stop</button>
+      <button id="bClose" type="button">Zamknij</button>
     </div>
   </div>
   <div id="gauges"></div>
@@ -636,6 +638,16 @@ $('bStart').onclick=async()=>{
   startWorkout();
 };
 $('bPause').onclick=pauseWorkout;
+// Zamknij: zapisz trening, rozłącz wioślarza, zamknij okno apki
+$('bClose').onclick=()=>{
+  if(st==='run'||st==='pause'||st==='count') stopWorkout(false);
+  if(demoTimer){ stopDemo(); st='idle'; renderCtrl(); }
+  try{ if(device&&device.gatt.connected){ manualStop=true; device.gatt.disconnect(); } }catch(e){}
+  try{ wakeLock&&wakeLock.release(); }catch(e){}
+  try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+  window.close();
+  setTimeout(()=>setStatus('Zapisano i rozłączono. Zamknij apkę gestem (przycisk ostatnich aplikacji).',''),300);
+};
 $('bStop').onclick=()=>stopWorkout(true);
 $('sum-close').onclick=()=>{ $('sum').hidden=true; };
 $('sum-again').onclick=()=>{ $('sum').hidden=true; startWorkout(); };
