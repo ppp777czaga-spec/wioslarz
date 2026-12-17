@@ -142,7 +142,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.12</span>
+  <span id="ver">v4.13</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="connect" class="primary" type="button"><span id="cTxt">Niepołączony · włącz wioślarza i naciśnij tutaj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
@@ -522,12 +522,17 @@ async function cpStartSeq(){
   r=await cpSend([0x01]); logRaw('licznik: reset → '+resTxt(r)); await sleep(400);
   r=await cpSend([0x07]); logRaw('licznik: start → '+resTxt(r));
 }
+// w trakcie treningu bez resetu (reset zeruje licznik Gymteka w połowie treningu)
+async function cpKick(){
+  if(!cpOK||!cp) return;
+  let r=await cpSend([0x00]); cpControl=!!(r&&r.res===1); r=await cpSend([0x07]); logRaw('licznik: ponowny start → '+resTxt(r));
+}
 function watchFrozen(dv){
   const b=[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].join(','), k=dv.getUint16(0,true), now=Date.now();
   if(lastPkt[k]!==b){ lastPkt[k]=b; frozenAt=now; return; }
-  if(st!=='run' || now-frozenAt<8000) return;
+  if(st!=='run' || now-frozenAt<15000) return;
   frozenAt=now;
-  if(frozenTries<3){ frozenTries++; setStatus('Licznik stoi – ponawiam start licznika ('+frozenTries+'/3)…','wait'); cpStartSeq(); }
+  if(frozenTries<3){ frozenTries++; setStatus('Licznik stoi – ponawiam start licznika ('+frozenTries+'/3)…','wait'); cpKick(); }
   else setStatus('Licznik nie liczy. Naciśnij Start na liczniku Gymteka albo wyłącz go i włącz.','wait');
 }
 function onData(e){
