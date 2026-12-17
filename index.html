@@ -454,7 +454,7 @@ function beginRun(){
 }
 function startWorkout(){
   if(st==='run'||st==='count') return;
-  if(st==='pause'){ st='run'; runSince=Date.now(); lastDistAt=0; discPaused=false; renderCtrl(); beep(1320,200); cpResume(); setStatus(device&&device.gatt&&device.gatt.connected?'Połączono. Trening trwa.':'Trening trwa, ale wioślarz nie jest połączony.'); return; }
+  if(st==='pause'){ st='run'; runSince=Date.now(); lastDistAt=0; discPaused=false; renderCtrl(); beep(1320,200); cpResume(); setStatus(demoTimer?'Tryb demo: trening trwa.':device&&device.gatt&&device.gatt.connected?'Połączono. Trening trwa.':'Trening trwa, ale wioślarz nie jest połączony.'); return; }
   resetWorkout(); computeRef();
   if(demoTimer){ beginRun(); return; }
   st='count'; renderCtrl();
