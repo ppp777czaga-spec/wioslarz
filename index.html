@@ -142,7 +142,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.10</span>
+  <span id="ver">v4.11</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="connect" class="primary" type="button"><span id="cTxt">Niepołączony · włącz wioślarza i naciśnij tutaj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
@@ -448,7 +448,8 @@ function beginRun(){
   st='run'; runSince=Date.now(); workoutStart=runSince; lastDistAt=0;
   setStatus(demoTimer?'Tryb demo: trening trwa.':(device&&device.gatt.connected?'Połączono. Trening trwa.':'Trening trwa, ale wioślarz nie jest połączony.'));
   keepAwake(); renderCtrl();
-  (async()=>{ await cpCmd([0x01]); if(RM()>0 && store.get('cpTime',false)){ const sec=RM()*60; await cpCmd([0x0d, sec&255, sec>>8]); } await cpCmd([0x07]); })();   // licznik: reset + cel czasu + start
+  cpStartSeq();   // licznik: przejęcie + reset + start
+  frozenAt=Date.now(); frozenTries=0;
 }
 function startWorkout(){
   if(st==='run'||st==='count') return;
@@ -480,7 +481,7 @@ function stopWorkout(showSummary){
   if(st==='count'){ clearInterval(countTimer); countTimer=null; $('count').hidden=true; st='idle'; renderCtrl(); return; }
   if(st!=='run' && st!=='pause') return;
   if(st==='run') activeMs+=Date.now()-runSince;
-  st='done'; cpCmd([0x08,0x01]); soundEnd();
+  st='done'; cpCmd([0x08,0x02]); soundEnd();   // pauza zamiast stop – po „stop” Gymtek zamarzał na ostatnim wyniku
   const t=elapsed(), w=curWorkout(), refUsed={...ref}, saved=saveWorkout(w,user);
   store.set('cur',null);
   if(intvRun && iSeg && iSeg.fast){ iStats.push({r:iSeg.r+1, d:Math.round(acc.dist-iSeg.d0), spm:iSeg.n?Math.round(iSeg.spm/iSeg.n*10)/10:null}); iSeg=null; }
@@ -512,8 +513,24 @@ function showSum(t,saved,r){
 
 // ---------- Bluetooth ----------
 const diag=[];
+// Licznik „zamarznięty”: te same bajty przez 8 s w trakcie treningu (16.12: Gymtek po Stop wysyłał stale wynik poprzedniego treningu)
+let lastPkt={}, frozenAt=0, frozenTries=0;
+async function cpStartSeq(){
+  if(!cpOK||!cp) return;
+  let r=await cpSend([0x00]); cpControl=!!(r&&r.res===1); logRaw('licznik: przejęcie → '+resTxt(r));
+  r=await cpSend([0x01]); logRaw('licznik: reset → '+resTxt(r)); await sleep(400);
+  r=await cpSend([0x07]); logRaw('licznik: start → '+resTxt(r));
+}
+function watchFrozen(dv){
+  const b=[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].join(','), k=dv.getUint16(0,true), now=Date.now();
+  if(lastPkt[k]!==b){ lastPkt[k]=b; frozenAt=now; return; }
+  if(st!=='run' || now-frozenAt<8000) return;
+  frozenAt=now;
+  if(frozenTries<3){ frozenTries++; setStatus('Licznik stoi – ponawiam start licznika ('+frozenTries+'/3)…','wait'); cpStartSeq(); }
+  else setStatus('Licznik nie liczy. Naciśnij Start na liczniku Gymteka albo wyłącz go i włącz.','wait');
+}
 function onData(e){
-  const dv=e.target.value, r=parse(dv); ingest(r);
+  const dv=e.target.value, r=parse(dv); ingest(r); try{ watchFrozen(dv); }catch(err){}
   if(st==='run' && diag.length<2000 && (diag.length<60 || Math.random()<0.05)){ diag.push(Math.round(elapsed())+' '+[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].map(b=>b.toString(16).padStart(2,'0')).join(' ')); }
   if(!$('raw').hidden){
     const hex=[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].map(b=>b.toString(16).padStart(2,'0')).join(' ');
