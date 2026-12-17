@@ -142,7 +142,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.15</span>
+  <span id="ver">v4.16</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="connect" class="primary" type="button"><span id="cTxt">Ustaw zegar na tarczy urządzenia i naciśnij Sparuj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
@@ -610,7 +610,8 @@ async function onDisc(){
     await new Promise(r=>setTimeout(r,2000));
     try{ await attach(); setStatus('Połączono ponownie. Wiosłuj – trening wznowi się sam.','on'); return; }catch(e){}
   }
-  setStatus('Nie udało się połączyć ponownie. Kliknij Połącz.','');
+  setStatus('Nie udało się połączyć ponownie. Obróć pokrętłem licznika i kliknij tutaj.','');
+  waitForRower(device);
 }
 
 // ---------- sterowanie licznikiem wioślarza (FTMS Control Point 0x2AD9) ----------
@@ -815,7 +816,25 @@ $('bStop').onclick=()=>stopWorkout(true);
 $('sum-close').onclick=()=>{ $('sum').hidden=true; if(intvRun){ intvRun=null; st='idle'; resetWorkout(); renderCtrl(); } };
 $('sum-again').onclick=()=>{ $('sum').hidden=true; if(intvRun){ iPh=null; iSeg=null; iStats=[]; } startWorkout(); };
 // Połączony: przycisk tylko pokazuje stan (rozłącza Zamknij)
-$('connect').onclick=()=>{ if(!(device&&device.gatt&&device.gatt.connected) && !demoTimer) connect(); };
+// Licznik zasnął: czekaj na jego sygnał i połącz sam (działa z flagą Chrome „new permissions backend”)
+async function waitForRower(d){
+  if(!d || !d.watchAdvertisements || d._waiting) return;
+  d._waiting=true;
+  try{
+    d.addEventListener('advertisementreceived',async function h(){
+      if(d.gatt.connected){ d.removeEventListener('advertisementreceived',h); d._waiting=false; return; }
+      try{ await attach(); d.removeEventListener('advertisementreceived',h); d._waiting=false; try{ await d.unwatchAdvertisements?.(); }catch(e){}
+           setStatus('Połączono ponownie. Wiosłuj – trening wznowi się sam.','on'); }catch(e){}
+    });
+    await d.watchAdvertisements();
+  }catch(e){ d._waiting=false; }
+}
+// Przycisk przy rozłączeniu: najpierw zapamiętany wioślarz (bez okna „Sparuj”), dopiero potem wybór urządzenia
+$('connect').onclick=async()=>{
+  if(demoTimer || (device&&device.gatt&&device.gatt.connected)) return;
+  if(device){ try{ manualStop=false; await attach(); return; }catch(e){} }
+  connect();
+};
 $('demo').onclick=()=> demoTimer?(stopWorkout(false),stopDemo(),st='idle',renderCtrl()):startDemo();
 $('raw-btn').onclick=()=>{ $('raw').hidden=!$('raw').hidden; };
 $('fs').onclick=async()=>{
