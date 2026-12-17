@@ -142,9 +142,9 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.13</span>
+  <span id="ver">v4.14</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
-  <button id="connect" class="primary" type="button"><span id="cTxt">Niepołączony · włącz wioślarza i naciśnij tutaj</span></button>
+  <button id="connect" class="primary" type="button"><span id="cTxt">Ustaw zegar na tarczy urządzenia i naciśnij Sparuj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
   <button id="refbtn" type="button" title="Wzorzec (czerwona kreska)">Wzorzec</button>
   <button id="statsbtn" type="button">Statystyki</button>
@@ -244,7 +244,7 @@ function fmtTime(sec){ if(sec==null||!isFinite(sec)) return '–:––';
   sec=Math.max(0,Math.round(sec)); const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), x=String(sec%60).padStart(2,'0');
   return h? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`; }
 function fmtPace(p){ return (!p||p<=0||p>=3600) ? '–:––' : fmtTime(p); }
-function setStatus(t,cls){ $('status').textContent=t; $('cTxt').textContent = (/^Niepołączony|Nie wybrano|Rozłączono|Demo zatrzymane/.test(t) && !(device&&device.gatt&&device.gatt.connected)) ? 'Niepołączony · włącz wioślarza i naciśnij tutaj' : t; if(cls!==undefined) $('dot').className='dot'+(cls?' '+cls:''); }
+function setStatus(t,cls){ $('status').textContent=t; $('cTxt').textContent = (/^Niepołączony|Nie wybrano|Rozłączono|Demo zatrzymane/.test(t) && !(device&&device.gatt&&device.gatt.connected)) ? 'Ustaw zegar na tarczy urządzenia i naciśnij Sparuj' : t; if(cls!==undefined) $('dot').className='dot'+(cls?' '+cls:''); }
 function elapsed(){ return (activeMs + (st==='run' ? Date.now()-runSince : 0))/1000; }
 
 // ---------- wzorzec: średnia z 5 ostatnich treningów albo ręczny ----------
