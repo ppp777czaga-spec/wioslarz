@@ -142,7 +142,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.11</span>
+  <span id="ver">v4.12</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="connect" class="primary" type="button"><span id="cTxt">Niepołączony · włącz wioślarza i naciśnij tutaj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
@@ -232,7 +232,7 @@ let st='idle';
 let s={};                       // surowe dane z wioślarza
 let acc={dist:0,kcal:0,powSum:0,powN:0,spmSum:0,spmN:0};
 let prevRawDist=null, lastDistAt=0, lastPowAt=0, lastStrokeAt=0, win=[];
-let activeMs=0, runSince=0, workoutStart=0, lastRowerPace=0, lastIntegAt=0, distFromPace=false, sawRowerDist=false;
+let discPaused=false, activeMs=0, runSince=0, workoutStart=0, lastRowerPace=0, lastIntegAt=0, distFromPace=false, sawRowerDist=false;
 let raceMin = store.get(ukey('raceMin'), 15);   // czas wyścigu w minutach, 0 = bez limitu
 let intvRun=null;   // trening interwałowy w toku: {fastS,fastSpm,slowS,slowSpm,rounds,total}
 const RM=()=> intvRun ? intvRun.total/60 : raceMin;
@@ -261,6 +261,7 @@ function computeRef(){
   if(man){ ref={...auto,...man}; refInfo='Wzorzec ręczny ('+user+').'; }
   else { ref=auto; refInfo = h.length ? 'Średnia z '+h.length+' ostatnich treningów ('+user+').' : 'Brak zapisanych treningów – wartości startowe.'; }
 }
+(()=>{ for(const u of ['M','P']){ const h=store.get(u+'.hist',[]), ok=h.filter(w=>w.dist>=50); if(ok.length!==h.length) store.set(u+'.hist',ok); } })();
 computeRef();
 
 function curPace(){ const p=(s.pace>0&&s.pace<3600)?s.pace:s.paceCalc; return p&&p<3600?p:null; }
@@ -291,7 +292,7 @@ function parse(dv){
 // Dystans liczymy sami: tylko przyrosty w czasie biegu, więc pauza i licznik wioślarza nie mieszają
 function ingest(r){
   const now=Date.now();
-  if(r.strokes!=null && r.strokes!==s.strokes) lastStrokeAt=now;
+  if(r.strokes!=null && r.strokes!==s.strokes){ lastStrokeAt=now; if(discPaused && st==='pause' && s.strokes!=null) setTimeout(startWorkout,0); }
   // ruszył przed końcem odliczania → start od razu
   if(st==='count' && ((r.strokes!=null && s.strokes!=null && r.strokes>s.strokes) || (r.dist!=null && prevRawDist!=null && r.dist>prevRawDist))){ clearInterval(countTimer); beginRun(); }
   if(r.dist!=null){
@@ -453,7 +454,7 @@ function beginRun(){
 }
 function startWorkout(){
   if(st==='run'||st==='count') return;
-  if(st==='pause'){ st='run'; runSince=Date.now(); lastDistAt=0; renderCtrl(); beep(1320,200); cpResume(); return; }
+  if(st==='pause'){ st='run'; runSince=Date.now(); lastDistAt=0; discPaused=false; renderCtrl(); beep(1320,200); cpResume(); setStatus(device&&device.gatt&&device.gatt.connected?'Połączono. Trening trwa.':'Trening trwa, ale wioślarz nie jest połączony.'); return; }
   resetWorkout(); computeRef();
   if(demoTimer){ beginRun(); return; }
   st='count'; renderCtrl();
@@ -588,11 +589,11 @@ async function autoConnect(){
 }
 async function onDisc(){
   if(manualStop||!device){ setStatus('Rozłączono.',''); return; }
-  pauseWorkout();
+  const wasRun=st==='run'; pauseWorkout(); discPaused=wasRun;
   for(let i=1;i<=5;i++){
     setStatus(`Utracono połączenie, trening wstrzymany. Próba ${i}/5…`,'wait');
     await new Promise(r=>setTimeout(r,2000));
-    try{ await attach(); setStatus('Połączono ponownie. Naciśnij Wznów.','on'); return; }catch(e){}
+    try{ await attach(); setStatus('Połączono ponownie. Wiosłuj – trening wznowi się sam.','on'); return; }catch(e){}
   }
   setStatus('Nie udało się połączyć ponownie. Kliknij Połącz.','');
 }
