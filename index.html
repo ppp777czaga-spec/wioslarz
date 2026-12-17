@@ -142,7 +142,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.14</span>
+  <span id="ver">v4.15</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="connect" class="primary" type="button"><span id="cTxt">Ustaw zegar na tarczy urządzenia i naciśnij Sparuj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
@@ -589,7 +589,17 @@ async function autoConnect(){
     if(!d) return false;
     device=d; manualStop=false;
     if(!d._wl){ d.addEventListener('gattserverdisconnected',onDisc); d._wl=1; }
-    await attach(); return true;
+    try{ await attach(); return true; }
+    catch(e1){                                   // zapamiętany wioślarz, ale Chrome go jeszcze „nie widzi” – poczekaj na jego sygnał
+      if(!d.watchAdvertisements) throw e1;
+      setStatus('Szukam wioślarza…','wait');
+      const ok=await new Promise(res=>{
+        const t=setTimeout(()=>res(false),20000);
+        d.addEventListener('advertisementreceived',async()=>{ clearTimeout(t); try{ await d.unwatchAdvertisements?.(); }catch(e){} try{ await attach(); res(true); }catch(e){ res(false); } },{once:true});
+        d.watchAdvertisements().catch(()=>{ clearTimeout(t); res(false); });
+      });
+      if(!ok) throw e1; return true;
+    }
   }catch(e){ device=null; setStatus('Niepołączony. Naciśnij Start albo Połącz.',''); return false; }
 }
 async function onDisc(){
