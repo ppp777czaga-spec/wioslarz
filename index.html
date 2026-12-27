@@ -19,7 +19,7 @@ LAYOUT: poziomo; wąski lewy pas (kalorie, Start/Pauza/Stop), 5 kolumn: czas, te
 :root{
   --bg:#0b1416; --panel:#122125; --line:#1e3439;
   --fg:#e8f3f2; --muted:#7f9ea1; --accent:#3fd0c2; --good:#5fdc7a; --bad:#ef6b5b; --warn:#f2b84b;
-  --colb:#2f6fd6; --ref:#ef3b2d; --scale:#f5e663; --title:#f2994a; --well:#070c0d;
+  --colb:#c8703a; --cream:#f3dfc0; --ref:#ef3b2d; --scale:#f5e663; --title:#f2994a; --well:#070c0d;
   --num:"Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;
   --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color-scheme:dark;
@@ -51,10 +51,11 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(96px,14%,150px
 #ctrl{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
 #ctrl button{flex:1;min-height:36px;font-size:clamp(15px,4.5vh,20px);border-radius:12px}
 #ctrl button.off{opacity:.3}
-#bStart{background:var(--good);border-color:var(--good);color:#06240e}
-#bPause{background:var(--warn);border-color:var(--warn);color:#2b1d02}
-#bStop{background:var(--bad);border-color:var(--bad);color:#2e0904}
-#ctrl #bClose{flex:none;min-height:40px;font-size:clamp(13px,3.4vh,17px);background:var(--panel);border:3px solid var(--bad);color:var(--fg)}
+#ctrl #bStart,#ctrl #bPause,#ctrl #bStop,#ctrl #bClose{border:3px solid var(--colb);box-shadow:inset 0 0 0 2px var(--cream)}
+#bStart{background:var(--good);color:#06240e}
+#bPause{background:var(--warn);color:#2b1d02}
+#bStop{background:var(--bad);color:#2e0904}
+#ctrl #bClose{flex:none;min-height:40px;font-size:clamp(13px,3.4vh,17px);background:var(--panel);color:var(--fg)}
 #status{display:none}
 header{min-height:clamp(44px,9vh,64px)}
 header>#connect{flex:0 0 36%;font-size:clamp(15px,3.4vh,20px);font-weight:800;white-space:normal;line-height:1.15;padding:6px 14px;min-height:clamp(40px,8vh,56px);border-radius:12px;border-width:2px}
@@ -71,7 +72,7 @@ body.disc #connect{animation:pulse 1.2s ease-out infinite}
 .g{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0}
 .gt{font:800 clamp(15px,4.6vh,30px) var(--num);color:var(--title);text-transform:uppercase;text-align:center;line-height:1.05;letter-spacing:.02em;flex:none;min-height:2.1em;display:flex;align-items:flex-end;justify-content:center;text-shadow:0 0 6px rgba(0,0,0,.9)}
 .col{position:relative;flex:1;min-height:0;width:min(100%,130px);border:3px solid var(--colb);border-radius:10px;background:var(--well);overflow:hidden}
-.col.hl{border-color:var(--accent)}
+.col::after{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 2px var(--cream);pointer-events:none}
 .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--good);transition:height .3s}
 .refl{position:absolute;left:0;right:0;height:3px;margin-bottom:-1px;background:var(--ref);display:none}
 .tick{position:absolute;left:0;right:0;height:0;border-top:1px solid rgba(232,243,242,.22)}
@@ -131,6 +132,31 @@ body.fastB{box-shadow:inset 0 0 0 6px #f97316} body.slowB{box-shadow:inset 0 0 0
 .irow .pm b{font:800 34px var(--num);min-width:140px;text-align:center;color:var(--scale)}
 .irow .pm button{width:64px;height:50px;font-size:26px}
 button.go{width:100%;background:var(--good);border-color:var(--good);color:#06240e;font-size:24px;font-weight:800;padding:14px;margin-top:6px}
+/* statystyki dzienne */
+.mnav{display:flex;align-items:center;gap:4px;flex:1}
+.mnav button{min-width:48px;min-height:44px;font-size:22px;line-height:1}
+.mnav h2{flex:none;min-width:12em;text-align:center}
+#stats .top{flex-wrap:wrap}
+#stats .top>button{min-height:44px}
+.dctl{display:flex;flex-wrap:wrap;gap:0 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:8px}
+.dctl div{display:flex;flex-wrap:wrap}
+.dctl button{min-height:46px;border:0;border-radius:0;background:transparent;font-size:16px;padding:0 13px}
+.dctl button[aria-pressed=true]{background:var(--colb);color:#1c0d04}
+.dlg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:#9db6b8;min-height:20px}
+.dlg i{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-2px}
+.dwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-bottom:16px}
+@media (max-width:760px){.dwrap{grid-template-columns:minmax(0,1fr)}}
+#d-svg{display:block;width:100%;touch-action:pan-y;margin-top:6px}
+#d-svg text{font-family:var(--num);fill:#9db6b8}
+#d-svg [data-d]{cursor:pointer}
+#d-svg [data-d]:focus-visible{outline:2px solid var(--accent)}
+#d-rng{width:100%;height:44px;margin:0;accent-color:var(--colb);display:block}
+#d-rl{display:block;text-align:center;font-size:15px}
+#d-day{font:700 21px var(--num);margin:0 0 4px}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}
+.dl div{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:4px 0}
+.dl span{color:var(--title);font-size:14px}.dl b{font:700 19px var(--num);color:var(--scale);white-space:nowrap}
+#d-det table{font-size:14px;margin-top:8px}#d-det th,#d-det td{padding:5px 2px}#d-det th{text-transform:none;letter-spacing:0;font-size:13px}
 </style>
 </head>
 <body>
@@ -142,7 +168,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.16</span>
+  <span id="ver">v4.17</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="connect" class="primary" type="button"><span id="cTxt">Ustaw zegar na tarczy urządzenia i naciśnij Sparuj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
@@ -196,17 +222,23 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
   <div class="top"><h2 id="ref-title">Wzorzec</h2><button id="ref-auto" type="button">Wróć do średniej z 5</button><button id="ref-close" type="button" class="primary">Gotowe</button></div>
   <p class="sub" id="ref-info" style="margin:0 0 6px"></p>
   <div id="ref-rows"></div>
-  <p class="sub" style="margin:10px 0 0">Wzorzec to czerwona kreska na kolumnach. Domyślnie średnia z 5 ostatnich zapisanych treningów (osobno M i P). Zmiana przyciskami − / + ustawia wzorzec ręcznie, aż naciśniesz „Wróć do średniej z 5”.</p>
+  <p class="sub" style="margin:10px 0 0">Wzorzec to czerwona kreska na kolumnach. Domyślnie średnia z 5 ostatnich treningów trwających co najmniej 10 minut (osobno M i P). Zmiana przyciskami − / + ustawia wzorzec ręcznie, aż naciśniesz „Wróć do średniej z 5”.</p>
 </section>
 
 <section id="stats" class="sheet" hidden>
-  <div class="top"><h2 id="st-title">Statystyki</h2><button id="st-drive" type="button" class="primary">Wyślij na Dysk</button><button id="st-exp" type="button">Zapisz kopię</button><button id="st-imp" type="button">Wczytaj kopię</button><input id="st-file" type="file" accept=".json,.txt,application/json,text/plain" hidden><button id="st-close" type="button">Zamknij</button></div>
+  <div class="top"><div class="mnav"><button id="m-prev" type="button" aria-label="Poprzedni miesiąc">‹</button><h2 id="st-title" aria-live="polite">Statystyki</h2><button id="m-next" type="button" aria-label="Następny miesiąc">›</button></div><button id="st-drive" type="button" class="primary">Wyślij na Dysk</button><button id="st-exp" type="button">Zapisz kopię</button><button id="st-imp" type="button">Wczytaj kopię</button><input id="st-file" type="file" accept=".json,.txt,application/json,text/plain" hidden><button id="st-close" type="button">Zamknij</button></div>
   <div class="kpis">
     <div class="tile"><div class="lab">Treningi</div><div class="val" id="k-n">0</div></div>
     <div class="tile"><div class="lab">Dystans</div><div class="val"><span id="k-km">0</span><span class="unit">km</span></div></div>
     <div class="tile"><div class="lab">Czas</div><div class="val" id="k-t">0:00</div></div>
     <div class="tile"><div class="lab">Kalorie</div><div class="val"><span id="k-kcal">0</span><span class="unit">kcal</span></div></div>
     <div class="tile"><div class="lab">Śr. tempo</div><div class="val" id="k-p">–:––</div></div>
+  </div>
+  <div class="dctl"><div id="d-view" role="group" aria-label="Widok"></div><div id="d-met" role="group" aria-label="Parametr"></div></div>
+  <div class="dwrap">
+    <div><div class="dlg" id="d-lg"></div><svg id="d-svg" role="group" aria-label="Treningi dzień po dniu"></svg>
+      <div id="d-sl"><input id="d-rng" type="range" min="1" max="1" step="1" aria-label="Przesuń dni miesiąca"><span id="d-rl"></span></div></div>
+    <div><div id="d-day" aria-live="polite"></div><div id="d-det"></div></div>
   </div>
   <div class="tw"><table>
     <thead><tr><th>Miesiąc</th><th>Treningi</th><th>Dystans</th><th>Czas</th><th>Kcal</th><th>Śr. tempo /500 m</th><th>Najdłuższy</th></tr></thead>
@@ -248,9 +280,10 @@ function setStatus(t,cls){ $('status').textContent=t; $('cTxt').textContent = (/
 function elapsed(){ return (activeMs + (st==='run' ? Date.now()-runSince : 0))/1000; }
 
 // ---------- wzorzec: średnia z 5 ostatnich treningów albo ręczny ----------
+const REFMIN=600;   // do wzorca liczą się treningi od 10 min (krótkie odcinki go zawyżały)
 function computeRef(){
   const man=store.get(ukey('refManual'),null);
-  const h=store.get(user+'.hist',[]).slice(-5);
+  const all=store.get(user+'.hist',[]), long=all.filter(w=>w.t>=REFMIN), h=(long.length?long:all).slice(-5);
   const avg=f=>{ const v=h.map(f).filter(x=>x>0&&isFinite(x)); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; };
   const auto={
     pace: avg(w=>w.t*500/w.dist) ?? REF0.pace,
@@ -259,7 +292,7 @@ function computeRef(){
   };
   auto.pace=Math.round(auto.pace); auto.spm=Math.round(auto.spm); auto.power=Math.round(auto.power);
   if(man){ ref={...auto,...man}; refInfo='Wzorzec ręczny ('+user+').'; }
-  else { ref=auto; refInfo = h.length ? 'Średnia z '+h.length+' ostatnich treningów ('+user+').' : 'Brak zapisanych treningów – wartości startowe.'; }
+  else { ref=auto; refInfo = h.length ? 'Średnia z ostatnich treningów'+(long.length?' od 10 min':'')+' ('+user+'), liczba: '+h.length+'.' : 'Brak zapisanych treningów – wartości startowe.'; }
 }
 (()=>{ for(const u of ['M','P']){ const h=store.get(u+'.hist',[]), ok=h.filter(w=>w.dist>=50); if(ok.length!==h.length) store.set(u+'.hist',ok); } })();
 computeRef();
@@ -315,11 +348,12 @@ function ingest(r){
     const dd=acc.dist-win[0][1], dt=tt-win[0][0];
     s.paceCalc = (dd>2 && dt>=3) ? dt*500/dd : null;
   }
+  // wiosła/min licznik wysyła w innym pakiecie (0x0B00) niż moc (0x00FF) – liczymy je osobno
+  if(st==='run' && r.spm>0){ acc.spmSum+=r.spm; acc.spmN++; }
   if(r.power!=null){
     if(st==='run'){
       if(lastPowAt && r.power>0 && now-lastPowAt<5000) acc.kcal += (4*r.power+300)*(now-lastPowAt)/3600000;  // wzór Concept2
       if(r.power>0){ acc.powSum+=r.power; acc.powN++; }
-      if(r.spm>0){ acc.spmSum+=r.spm; acc.spmN++; }
     }
     lastPowAt=now;
   }
@@ -335,7 +369,7 @@ const live=()=>st==='run';
 function timeMax(t){ return RM()>0 ? RM()*60 : Math.max(600,Math.ceil((t+1)/600)*600); }
 function niceUp(v){ const steps=[500,1000,1500,2000,3000,4000,5000,6000,8000,10000,15000,20000]; for(const x of steps) if(v<=x) return x; return Math.ceil(v/5000)*5000; }
 const G=[
-  {k:'time', title:'Czas', hl:true,
+  {k:'time', title:'Czas',
    scale(){ const t=elapsed(), mx=timeMax(t), m=mx/60, n=[5,4,3,6].find(k=>m%k===0)||4; return {min:0,max:mx,n,lab:v=> m%1 ? fmtTime(v) : String(Math.round(v/60))}; },
    now(){ return st==='idle'||st==='count'?null:elapsed(); },
    ref(){ return RM()>0?RM()*60:null; },
@@ -369,7 +403,6 @@ function buildGauges(){
     const el=document.createElement('div'); el.className='g';
     el.innerHTML='<div class="gt"></div><div class="col"><div class="fill"></div><div class="ticks"></div><div class="refl"></div></div><div class="vb"></div><div class="rv"></div>';
     el.querySelector('.gt').innerHTML=g.title;              // stały tekst z kodu
-    if(g.hl) el.querySelector('.col').classList.add('hl');
     g.el={fill:el.querySelector('.fill'),ticks:el.querySelector('.ticks'),refl:el.querySelector('.refl'),vb:el.querySelector('.vb'),rv:el.querySelector('.rv'),key:''};
     box.appendChild(el);
   }
@@ -501,7 +534,7 @@ function showSum(t,saved,r){
   if(d){ res.textContent=(diff>=0?'Lepiej niż wzorzec o ':'Gorzej niż wzorzec o ')+Math.abs(diff).toFixed(0)+' m (wzorzec '+fmtPace(r.pace)+' /500 m)'; res.className=diff>=0?'ahead':'behind'; }
   else { res.textContent=''; res.className=''; }
   $('sum-note').textContent = demoTimer ? 'Tryb demo: trening nie został zapisany.'
-    : saved ? 'Zapisano. Trening wchodzi do średniej z 5, z której liczy się wzorzec.'
+    : saved ? (t>=REFMIN-0.5 ? 'Zapisano. Trening wchodzi do średniej z 5, z której liczy się wzorzec.' : 'Zapisano. Do wzorca liczą się treningi od 10 minut.')
     : 'Za krótki trening, żeby go zapisać (min. 1 min).';
   const si=$('sum-int'); si.textContent='';
   if(intvRun && iStats.length){
@@ -863,18 +896,128 @@ $('racelen').onclick=()=>{
 
 // zapis w tle co 5 s, żeby trening nie zginął po zamknięciu apki
 setInterval(()=>{ if(st==='run'||st==='pause'){ const w=curWorkout(); if(w) store.set('cur',{u:user,w}); store.set('diag',{at:new Date().toISOString(),ver:$('ver').textContent,distFromPace,lines:diag.slice(-400)}); } },5000);
-(()=>{ const c=store.get('cur',null); if(c&&c.w){ saveWorkout(c.w,c.u); store.set('cur',null); } })();
+// 4.17: uzupełnij brakujące wiosła/min z zapisu diagnostycznego na tym urządzeniu (tylko puste pola, dopasowanie po czasie i dystansie)
+(()=>{ try{
+  const g=store.get('diag',null); if(!g||!g.lines||!g.lines.length) return;
+  const segs=[]; let last=null, pt=1e9;
+  for(const l of g.lines){ const a=l.split(' '), t=+a[0], b=a.slice(1).map(x=>parseInt(x,16));
+    if(t<pt-5){ last={t:0,dist:0,spm:0}; segs.push(last); } pt=t;
+    if(b[0]===0xff && b[1]===0){ last.t=t; last.spm=b[2]/2; last.dist=b[3]|b[4]<<8|b[5]<<16; } }
+  const at=Date.parse(g.at);
+  for(const u of ['M','P']){ const h=store.get(u+'.hist',[]); let ch=false;
+    for(const w of h){ if(w.spm!=null || at-w.d<0 || at-w.d>3*3600e3) continue;
+      const m=segs.filter(x=>x.spm>0 && w.t-x.t>=0 && w.t-x.t<=30 && Math.abs(w.dist-x.dist)<=30);
+      if(m.length===1){ w.spm=m[0].spm; ch=true; } }
+    if(ch) store.set(u+'.hist',h); }
+}catch(e){} })();
+(()=>{ const c=store.get('cur',null); if(c&&c.w){ saveWorkout(c.w,c.u); store.set('cur',null); } computeRef(); })();
 
 const MIES=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 function fmtKm(m){ return (m/1000).toFixed(1).replace('.',','); }
+const MIESD=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+const DNI=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'], DNIS=['nd','pn','wt','śr','cz','pt','sb'];
+const nf=v=>String(Math.round(v)), dsum=(a,k)=>a.reduce((x,w)=>x+(+w[k]||0),0);
+// średnia ważona czasem; null, gdy brak wartości
+const wavg=(a,k)=>{ const b=a.filter(w=>w[k]>0), t=dsum(b,'t'); return t?b.reduce((x,w)=>x+w[k]*w.t,0)/t:null; };
+const DM={
+  dist:{n:'Dystans',u:' m',sum:1,f:a=>dsum(a,'dist'),s:nf},
+  t:{n:'Czas',u:' min',sum:1,f:a=>dsum(a,'t'),s:fmtTime},
+  kcal:{n:'Kalorie',u:' kcal',sum:1,f:a=>dsum(a,'kcal'),s:nf},
+  pace:{n:'Tempo',u:' /500 m',inv:1,f:a=>{ const d=dsum(a,'dist'); return d?dsum(a,'t')*500/d:null; },s:fmtTime},
+  pw:{n:'Moc',u:' W',f:a=>wavg(a,'pw'),s:nf},
+  spm:{n:'Wiosła/min',u:' /min',f:a=>wavg(a,'spm'),s:v=>String(Math.round(v*10)/10).replace('.',',')}
+};
+const treningi=n=>n===1?'1 trening':(n%10>1&&n%10<5&&(n%100<10||n%100>20)?n+' treningi':n+' treningów');
+let dY=0, dMo=0, dK='dist', dV='panel', dSel=0, dSt=1;           // rok, miesiąc, parametr, widok, wybrany dzień, pierwszy dzień okna
+const dDim=()=>new Date(dY,dMo+1,0).getDate();
+function dMonth(){ return store.get(user+'.hist',[]).filter(w=>{ const d=new Date(w.d); return d.getFullYear()===dY && d.getMonth()===dMo; }).sort((a,b)=>a.d-b.d); }
+function dByDay(h){ const m=new Map(); for(const w of h){ const d=new Date(w.d).getDate(); if(!m.has(d)) m.set(d,[]); m.get(d).push(w); } return m; }
+function dGeom(){                                                 // ile dni mieści się w oknie
+  const now=new Date(), cur=now.getFullYear()===dY&&now.getMonth()===dMo, W=Math.max(260,$('d-svg').parentNode.clientWidth);
+  const fit=Math.max(7,Math.floor(W/(W<640?33:29))), last=cur?Math.max(now.getDate(),Math.min(dDim(),fit)):dDim(), N=Math.min(fit,last);
+  return {W,N,last};
+}
+const dClamp=(x,g)=>Math.max(1,Math.min(g.last-g.N+1,x));
+function openMonth(y,m){
+  dY=y; dMo=m; const days=[...dByDay(dMonth()).keys()]; dSel=days.length?days[days.length-1]:0;
+  const g=dGeom(); dSt=dClamp(99,g); if(dSel && dSel<dSt) dSt=dClamp(dSel-1,g);
+  renderDays();
+}
+function renderDays(){
+  const h=dMonth(), by=dByDay(h), m=DM[dK], g=dGeom(), W=g.W;
+  // nagłówek i sumy wybranego miesiąca
+  $('st-title').textContent='Statystyki '+user+', '+MIES[dMo]+' '+dY;
+  $('k-n').textContent=h.length; $('k-km').textContent=fmtKm(dsum(h,'dist')); $('k-t').textContent=fmtTime(dsum(h,'t'));
+  $('k-kcal').textContent=Math.round(dsum(h,'kcal')); $('k-p').textContent=h.length?fmtPace(DM.pace.f(h)):'–:––';
+  const now=new Date(), first=store.get(user+'.hist',[]).reduce((x,w)=>Math.min(x,w.d),Date.now()), fd=new Date(first), id=dY*12+dMo;
+  $('m-prev').style.visibility=id>fd.getFullYear()*12+fd.getMonth()?'':'hidden';
+  $('m-next').style.visibility=id<now.getFullYear()*12+now.getMonth()?'':'hidden';
+  for(const b of $('d-met').children) b.setAttribute('aria-pressed',b.dataset.k===dK);
+  for(const b of $('d-view').children) b.setAttribute('aria-pressed',b.dataset.k===dV);
+  // wartości dni; tempo rysujemy jako prędkość (wyżej = szybciej)
+  const val=new Map([...by].map(([d,a])=>[d,m.f(a)])), q=v=>v==null?0:m.inv?500/v:v, vs=[...val.values()].filter(v=>v!=null);
+  const mx=Math.max(1e-9,...vs.map(q)), mean=!vs.length?null:m.sum?vs.reduce((a,b)=>a+b,0)/vs.length:m.f(h);
+  const sw=(c,t)=>'<span><i style="background:'+c+'"></i>'+t+'</span>';
+  const hit=(d,x,y,w,hh)=>`<rect data-d="${d}" x="${x}" y="${y}" width="${w}" height="${hh}" fill="transparent" role="button" tabindex="0" aria-label="${d} ${MIESD[dMo]}, ${val.get(d)==null?'brak danych':m.s(val.get(d))+m.u}"/>`;
+  let o='', H;
+  if(dV==='panel'){
+    H=Math.round(Math.max(210,Math.min(340,innerHeight*.46)));
+    const sl=W/g.N, cw=Math.min(46,sl-5), two=sl<44, T=two?36:22, B=H-44, Y=f=>B-4-f*(B-T-12), fs=Math.min(16,sl*.45).toFixed(1); dSt=dClamp(dSt,g);
+    $('d-lg').innerHTML=!h.length?'Brak treningów w tym miesiącu.':mean==null?'Brak zapisanych wartości w tym miesiącu.':sw('var(--good)','średnia lub lepiej')+sw('var(--title)','poniżej średniej')+sw('var(--ref)',(m.sum?'średnia z dnia ':'średnia ')+m.s(mean)+m.u);
+    for(let j=0;j<g.N;j++){ const d=dSt+j, x=j*sl+(sl-cw)/2, c=x+cw/2, on=by.has(d), s=on&&d===dSel, v=val.get(d);
+      if(on){
+        o+=`<rect x="${x+1.5}" y="${T}" width="${cw-3}" height="${B-T}" rx="6" fill="#070c0d" stroke="${s?'#f5e663':'#c8703a'}" stroke-width="3"/>`;
+        if(v!=null){ const y=Y(q(v)/mx), ym=Y(q(mean)/mx);
+          o+=`<rect x="${x+3}" y="${y}" width="${cw-6}" height="${B-2-y}" fill="${q(v)>=q(mean)*.9999?'#5fdc7a':'#f2994a'}"/><rect x="${x+3}" y="${ym-1.5}" width="${cw-6}" height="3" fill="#ef3b2d"/>`; }
+        o+=`<rect x="${x+4}" y="${T+2.5}" width="${cw-8}" height="${B-T-5}" rx="4" fill="none" stroke="#f3dfc0" stroke-width="2"/>`;
+        o+=`<text x="${c}" y="${two&&d%2?14:T-7}" text-anchor="middle" font-size="${fs}" font-weight="700" style="fill:#f5e663">${v==null?'–':m.s(v)}</text>`;
+      } else o+=`<rect x="${x}" y="${B-3}" width="${cw}" height="3" fill="#28434a"/>`;
+      o+=`<text x="${c}" y="${H-24}" text-anchor="middle" font-size="16" font-weight="${on?700:400}" style="fill:${s?'#f5e663':on?'#e8f3f2':'#7f9ea1'}">${d}</text><text x="${c}" y="${H-7}" text-anchor="middle" font-size="13">${DNIS[new Date(dY,dMo,d).getDay()]}</text>`;
+      if(on) o+=hit(d,j*sl,0,sl,H);
+    }
+    $('d-sl').hidden=g.N>=g.last; const rg=$('d-rng'); rg.max=g.last-g.N+1; rg.value=dSt;
+    $('d-rl').textContent=dSt+' do '+(dSt+g.N-1)+' '+MIESD[dMo];
+  } else {
+    const off=(new Date(dY,dMo,1).getDay()+6)%7, dim=dDim(), rows=Math.ceil((off+dim)/7), cw=W/7, ch=Math.max(46,Math.min(62,innerHeight*.085)); H=20+rows*ch;
+    const P=[['#1f5a3a','#e8f3f2','do 50%'],['#36a058','#06170c','50 do 80%'],['#7df095','#06170c','ponad 80% najlepszego dnia']], cl=f=>P[f<=.5?0:f<=.8?1:2];
+    $('d-lg').innerHTML=h.length?P.map(p=>sw(p[0],p[2])).join(''):'Brak treningów w tym miesiącu.';
+    for(let i=0;i<7;i++) o+=`<text x="${i*cw+cw/2}" y="13" text-anchor="middle" font-size="13">${DNIS[(i+1)%7]}</text>`;
+    for(let d=1;d<=dim;d++){ const p=off+d-1, x=(p%7)*cw+1, y=20+Math.floor(p/7)*ch+1, on=by.has(d), v=val.get(d), c=on?(v==null?['#122125','#e8f3f2']:cl(q(v)/mx)):null, s=on&&d===dSel, e=s?1.5:0;
+      o+=`<rect x="${x+e}" y="${y+e}" width="${cw-2-2*e}" height="${ch-2-2*e}" fill="${c?c[0]:'#122125'}" ${s?'stroke="#f5e663" stroke-width="3"':''}/><text x="${x+7}" y="${y+17}" font-size="14" style="fill:${c?c[1]:'#7f9ea1'}">${d}</text>`;
+      if(on) o+=`<text x="${x+cw/2-1}" y="${y+ch-11}" text-anchor="middle" font-size="18" font-weight="700" style="fill:${c[1]}">${v==null?'–':m.s(v)}</text>`+hit(d,x,y,cw-2,ch-2);
+    }
+    $('d-sl').hidden=true;
+  }
+  const sv=$('d-svg'); sv.setAttribute('viewBox','0 0 '+W+' '+H); sv.style.height=H+'px'; sv.innerHTML=o;
+  // szczegóły wybranego dnia
+  const a=by.get(dSel)||[], hm=w=>new Date(w.d).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+  const tt=a.length?dSel+' '+MIESD[dMo]+', '+DNI[new Date(dY,dMo,dSel).getDay()]+(a.length>1?', '+treningi(a.length):', start '+hm(a[0])):'';
+  if($('d-day').textContent!==tt) $('d-day').textContent=tt;
+  const cell=(k,b)=>{ const v=DM[k].f(b); return v==null?'brak':DM[k].s(v); };
+  $('d-det').innerHTML=!a.length?'':'<div class="dl">'+Object.keys(DM).map(k=>`<div><span>${DM[k].n}</span><b>${cell(k,a)}${'dist kcal pw'.includes(k)&&cell(k,a)!=='brak'?DM[k].u:''}</b></div>`).join('')+'</div>'
+    +(a.length>1?'<table><thead><tr><th>Start</th><th>Dystans</th><th>Czas</th><th>Tempo</th><th>Moc</th><th>Wiosła</th></tr></thead><tbody>'+a.map(w=>`<tr><td>${hm(w)}</td><td>${cell('dist',[w])} m</td><td>${cell('t',[w])}</td><td>${cell('pace',[w])}</td><td>${cell('pw',[w])}</td><td>${w.spm>0?cell('spm',[w]):'–'}</td></tr>`).join('')+'</tbody></table>':'');
+}
+(()=>{                                                            // przyciski, suwak, przeciąganie palcem
+  const mk=(box,k,n,fn)=>{ const b=document.createElement('button'); b.type='button'; b.dataset.k=k; b.textContent=n; b.onclick=fn; $(box).appendChild(b); };
+  mk('d-view','panel','Panel',()=>{ dV='panel'; const g=dGeom(); if(dSel&&(dSel<dSt||dSel>=dSt+g.N)) dSt=dClamp(dSel-Math.floor(g.N/2),g); renderDays(); });
+  mk('d-view','kal','Kalendarz',()=>{ dV='kal'; renderDays(); });
+  for(const k in DM) mk('d-met',k,DM[k].n,()=>{ dK=k; renderDays(); });
+  const step=n=>{ const d=new Date(dY,dMo+n,1); openMonth(d.getFullYear(),d.getMonth()); };
+  $('m-prev').onclick=()=>step(-1); $('m-next').onclick=()=>step(1);
+  $('d-rng').oninput=e=>{ dSt=+e.target.value; renderDays(); };
+  const S=$('d-svg'); let p=null; const pick=d=>{ dSel=+d; renderDays(); };
+  S.onpointerdown=e=>{ p={x:e.clientX,s:dSt,m:false}; try{ S.setPointerCapture(e.pointerId); }catch(_){} };
+  S.onpointermove=e=>{ if(!p||dV!=='panel') return; const dx=e.clientX-p.x, g=dGeom(); if(Math.abs(dx)>8) p.m=true;
+    if(p.m){ const n=dClamp(p.s-Math.round(dx/(g.W/g.N)),g); if(n!==dSt){ dSt=n; renderDays(); } } };
+  S.onpointerup=e=>{ if(p&&!p.m){ const r=document.elementFromPoint(e.clientX,e.clientY), d=r&&r.dataset&&r.dataset.d; if(d) pick(d); } p=null; };
+  S.onpointercancel=()=>{ p=null; };
+  S.onkeydown=e=>{ const d=e.target.dataset&&e.target.dataset.d; if(d&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); pick(d); const n=S.querySelector('[data-d="'+d+'"]'); if(n) n.focus(); } };
+  addEventListener('resize',()=>{ if(!$('stats').hidden) renderDays(); });
+})();
 function showStats(){
   const h=store.get(user+'.hist',[]), byM={};
   for(const w of h){ const d=new Date(w.d), k=d.getFullYear()*100+d.getMonth();
     const m=byM[k]||(byM[k]={n:0,dist:0,t:0,kcal:0,max:0}); m.n++; m.dist+=w.dist; m.t+=w.t; m.kcal+=w.kcal||0; m.max=Math.max(m.max,w.dist); }
-  const now=new Date(), ck=now.getFullYear()*100+now.getMonth(), c=byM[ck]||{n:0,dist:0,t:0,kcal:0,max:0};
-  $('st-title').textContent='Statystyki '+user+' · '+MIES[now.getMonth()]+' '+now.getFullYear();
-  $('k-n').textContent=c.n; $('k-km').textContent=fmtKm(c.dist); $('k-t').textContent=fmtTime(c.t);
-  $('k-kcal').textContent=Math.round(c.kcal); $('k-p').textContent=c.dist?fmtPace(c.t*500/c.dist):'–:––';
   const tb=$('st-rows'); tb.textContent='';
   const keys=Object.keys(byM).map(Number).sort((a,b)=>b-a);
   if(!keys.length){ const tr=tb.insertRow(), td=tr.insertCell(); td.colSpan=7; td.textContent='Brak zapisanych treningów.'; }
@@ -882,6 +1025,7 @@ function showStats(){
     [MIES[k%100]+' '+Math.floor(k/100), m.n, fmtKm(m.dist)+' km', fmtTime(m.t), Math.round(m.kcal), fmtPace(m.t*500/m.dist), m.max+' m']
       .forEach(v=>{ tr.insertCell().textContent=v; }); }
   $('stats').hidden=false;
+  const now=new Date(); openMonth(now.getFullYear(),now.getMonth());
 }
 $('statsbtn').onclick=showStats; $('st-close').onclick=()=>{ $('stats').hidden=true; };
 // ---------- kopia danych (treningi, wzorce, ustawienia) ----------
