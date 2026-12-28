@@ -14,13 +14,13 @@
 /*
 VOICE: panel przyrządów, czytelny z odległości, bez ozdobników
 IDEA: pionowe bargrafy jak na panelu silnika – zielone wypełnienie, czerwona kreska wzorca
-LAYOUT: poziomo; wąski lewy pas (kalorie, Start/Pauza/Stop), 5 kolumn: czas, tempo, wiosła/min, moc, dystans
+LAYOUT: poziomo; wąski lewy pas (przyciski), 8 kolumn: czas, tempo, prędkość, wiosła/min, suma pociągnięć (węższa), moc, dystans, kalorie
 */
 :root{
   --bg:#0b1416; --panel:#122125; --line:#1e3439;
   --fg:#e8f3f2; --muted:#7f9ea1; --accent:#3fd0c2; --good:#5fdc7a; --bad:#ef6b5b; --warn:#f2b84b;
   --colb:#c8703a; --cream:#f3dfc0; --ref:#ef3b2d; --scale:#f5e663; --title:#f2994a; --well:#070c0d;
-  --num:"Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --num:"Roboto Condensed",sans-serif-condensed,"Arial Narrow","Helvetica Neue",Arial,sans-serif;
   --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color-scheme:dark;
 }
@@ -43,19 +43,16 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #users{display:flex;gap:4px;flex:none}
 #users button{width:40px;padding:6px 0;font-size:15px}
 #users button.sel{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(96px,14%,150px) minmax(0,1fr);gap:10px;position:relative}
+main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(72px,7.6%,96px) minmax(0,1fr);gap:10px;position:relative}
 #left{display:flex;flex-direction:column;gap:6px;min-height:0}
-.kc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 6px;text-align:center;flex:none}
-.kc .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.kc .v{font-family:var(--num);font-weight:700;font-size:clamp(18px,6vh,32px);color:var(--scale);font-variant-numeric:tabular-nums}
 #ctrl{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
-#ctrl button{flex:1;min-height:36px;font-size:clamp(15px,4.5vh,20px);border-radius:12px}
+#ctrl button{flex:1;min-height:36px;padding:0;font-size:clamp(15px,1.6vw,20px);border-radius:12px}
 #ctrl button.off{opacity:.3}
 #ctrl #bStart,#ctrl #bPause,#ctrl #bStop,#ctrl #bClose{border:3px solid var(--colb);box-shadow:inset 0 0 0 2px var(--cream)}
 #bStart{background:var(--good);color:#06240e}
 #bPause{background:var(--warn);color:#2b1d02}
 #bStop{background:var(--bad);color:#2e0904}
-#ctrl #bClose{flex:none;min-height:40px;font-size:clamp(13px,3.4vh,17px);background:var(--panel);color:var(--fg)}
+#ctrl #bClose{flex:none;min-height:40px;font-size:clamp(13px,1.3vw,16px);background:var(--panel);color:var(--fg)}
 #status{display:none}
 header{min-height:clamp(44px,9vh,64px)}
 header>#connect{flex:0 0 36%;font-size:clamp(15px,3.4vh,20px);font-weight:800;white-space:normal;line-height:1.15;padding:6px 14px;min-height:clamp(40px,8vh,56px);border-radius:12px;border-width:2px}
@@ -68,18 +65,21 @@ body.conn #cTxt::before{content:"● "}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(63,208,194,.9)}50%{box-shadow:0 0 0 8px rgba(63,208,194,0)}}
 body.disc #cTxt{animation:blink 1.2s ease-in-out infinite}
 body.disc #connect{animation:pulse 1.2s ease-out infinite}
-#gauges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.5vw,16px);min-height:0}
+#gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.65fr) repeat(3,minmax(0,1fr));gap:clamp(5px,.8vw,12px);min-height:0}
 .g{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0}
-.gt{font:800 clamp(15px,4.6vh,30px) var(--num);color:var(--title);text-transform:uppercase;text-align:center;line-height:1.05;letter-spacing:.02em;flex:none;min-height:2.1em;display:flex;align-items:flex-end;justify-content:center;text-shadow:0 0 6px rgba(0,0,0,.9)}
-.col{position:relative;flex:1;min-height:0;width:min(100%,130px);border:3px solid var(--colb);border-radius:10px;background:var(--well);overflow:hidden}
+.gt{font:800 calc(var(--ft,1)*clamp(14px,min(4.6vh,2.35vw),30px))/1.12 var(--num);color:var(--title);text-transform:uppercase;text-align:center;white-space:nowrap;flex:none}
+.gu{font:700 calc(var(--fu,1)*clamp(11px,min(2.9vh,1.65vw),21px))/1.15 var(--num);color:var(--cream);text-align:center;white-space:nowrap;flex:none}
+.col{position:relative;flex:1;min-height:0;width:min(100%,170px);border:3px solid var(--colb);border-radius:10px;background:var(--well);overflow:hidden}
 .col::after{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 2px var(--cream);pointer-events:none}
 .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--good);transition:height .3s}
 .refl{position:absolute;left:0;right:0;height:3px;margin-bottom:-1px;background:var(--ref);display:none}
 .tick{position:absolute;left:0;right:0;height:0;border-top:1px solid rgba(232,243,242,.22)}
-.tick span{position:absolute;left:0;right:0;transform:translateY(-110%);text-align:center;font:800 clamp(17px,5.2vh,34px) var(--num);color:var(--scale);-webkit-text-stroke:5px #000;paint-order:stroke fill;text-shadow:0 0 4px #000;font-variant-numeric:tabular-nums}
-.vb{border:1px solid var(--muted);border-radius:7px;padding:1px 8px;font:800 clamp(18px,5.6vh,36px) var(--num);color:var(--scale);white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+.tick span{position:absolute;left:0;right:0;transform:translateY(-110%);text-align:center;font:800 clamp(16px,min(5.2vh,2.7vw),34px) var(--num);color:var(--scale);-webkit-text-stroke:5px #000;paint-order:stroke fill;text-shadow:0 0 4px #000;font-variant-numeric:tabular-nums}
+.vb{border:1px solid var(--muted);border-radius:7px;padding:1px clamp(3px,.6vw,8px);font:800 clamp(17px,min(5.6vh,2.8vw),36px)/1.15 var(--num);color:var(--scale);white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 .vb.up{border-color:var(--good)}
-.rv{font-size:clamp(12px,3vh,18px);color:#b7cfd1;white-space:nowrap;flex:none}
+.rv,.dv{font-size:calc(var(--fr,1)*clamp(11px,min(3vh,1.35vw),17px));line-height:1.2;color:#b7cfd1;white-space:nowrap;flex:none}
+.dv{font-weight:700;min-height:1.2em}
+.dv.ok{color:var(--good)} .dv.low{color:var(--warn)}
 #ver{font-size:12px;color:var(--muted);flex:none}
 #count[hidden]{display:none}
 #count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
@@ -113,7 +113,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
   text-align:center;font-size:20px;padding:24px;color:var(--muted)}
 @media (orientation:portrait) and (max-width:700px){#rotate{display:flex}}
 #rotate button{margin-top:16px}
-#ctrl #bInt{flex:none;min-height:clamp(44px,9vh,64px);font-size:clamp(15px,3.6vh,20px);font-weight:800;background:#4c1d95;border:2px solid #a78bfa;color:#ede9fe}
+#ctrl #bInt{flex:none;min-height:clamp(44px,9vh,64px);font-size:clamp(12px,1.25vw,16px);font-weight:800;background:#4c1d95;border:2px solid #a78bfa;color:#ede9fe}
 #phase{display:flex;align-items:center;gap:18px;border-radius:14px;padding:4px 18px;font-family:var(--num);font-weight:800;color:#fff;flex:none}
 #phase[hidden]{display:none}
 #phase .n{font-size:clamp(24px,6vh,44px);letter-spacing:.04em}
@@ -168,7 +168,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
     <button id="uP" type="button" title="Użytkownik P">P</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.17</span>
+  <span id="ver">v4.18</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
   <button id="connect" class="primary" type="button"><span id="cTxt">Ustaw zegar na tarczy urządzenia i naciśnij Sparuj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
@@ -183,9 +183,8 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
 <div id="phase" hidden><span class="n" id="phN">SZYBKO</span><span class="r" id="phR">runda 1 z 10</span><span class="met"><span class="dot2" id="phD"></span><span id="phM">tempomat 28 /min</span></span><span class="t" id="phT">1:00</span></div>
 <main>
   <div id="left">
-    <div class="kc"><div class="lab">Kalorie</div><div class="v" id="kcal">0</div></div>
     <div id="ctrl">
-      <button id="bInt" type="button">⇅ Interwały</button>
+      <button id="bInt" type="button">Interwały</button>
       <button id="bStart" type="button">Start</button>
       <button id="bPause" type="button">Pauza</button>
       <button id="bStop" type="button">Stop</button>
@@ -262,8 +261,8 @@ let device=null, wakeLock=null, manualStop=false, demoTimer=null, countTimer=nul
 // stan treningu: idle → count → run ⇄ pause → done
 let st='idle';
 let s={};                       // surowe dane z wioślarza
-let acc={dist:0,kcal:0,powSum:0,powN:0,spmSum:0,spmN:0};
-let prevRawDist=null, lastDistAt=0, lastPowAt=0, lastStrokeAt=0, win=[];
+let acc={dist:0,strokes:0,kcal:0,powSum:0,powN:0,spmSum:0,spmN:0};
+let prevRawDist=null, prevRawStrokes=null, lastDistAt=0, lastPowAt=0, lastStrokeAt=0, win=[];
 let discPaused=false, activeMs=0, runSince=0, workoutStart=0, lastRowerPace=0, lastIntegAt=0, distFromPace=false, sawRowerDist=false;
 let raceMin = store.get(ukey('raceMin'), 15);   // czas wyścigu w minutach, 0 = bez limitu
 let intvRun=null;   // trening interwałowy w toku: {fastS,fastSpm,slowS,slowSpm,rounds,total}
@@ -328,6 +327,14 @@ function ingest(r){
   if(r.strokes!=null && r.strokes!==s.strokes){ lastStrokeAt=now; if(discPaused && st==='pause' && s.strokes!=null) setTimeout(startWorkout,0); }
   // ruszył przed końcem odliczania → start od razu
   if(st==='count' && ((r.strokes!=null && s.strokes!=null && r.strokes>s.strokes) || (r.dist!=null && prevRawDist!=null && r.dist>prevRawDist))){ clearInterval(countTimer); beginRun(); }
+  // suma pociągnięć: tylko przyrosty w czasie treningu (pauza i reset licznika nie psują sumy)
+  if(r.strokes!=null){
+    if(prevRawStrokes!=null && st==='run'){
+      const d = r.strokes>=prevRawStrokes ? r.strokes-prevRawStrokes : r.strokes;
+      if(d>0 && d<20) acc.strokes+=d;
+    }
+    prevRawStrokes=r.strokes;
+  }
   if(r.dist!=null){
     if(prevRawDist!=null){
       const d = r.dist>=prevRawDist ? r.dist-prevRawDist : r.dist;
@@ -368,45 +375,79 @@ const pos=f=>IN0+Math.min(1,Math.max(0,f))*INR;
 const live=()=>st==='run';
 function timeMax(t){ return RM()>0 ? RM()*60 : Math.max(600,Math.ceil((t+1)/600)*600); }
 function niceUp(v){ const steps=[500,1000,1500,2000,3000,4000,5000,6000,8000,10000,15000,20000]; for(const x of steps) if(v<=x) return x; return Math.ceil(v/5000)*5000; }
+const sgn=(d,u='')=> d===0 ? 'równo' : (d>0?'+':'−')+String(Math.abs(d)).replace('.',',')+u;
+const r1=v=>Math.round(v*10)/10, com=v=>String(v).replace('.',',');
+const kmh=p=>1800/p;                         // tempo [s/500 m] → prędkość [km/h]
+const started=()=>!(st==='idle'||st==='count');
+// kolumna, która rośnie od startu: rate() = przyrost wzorca na sekundę
+function grow(k,title,unit,val,rate,step,u){ return {k,title,unit,
+  plan(){ return elapsed()*rate(); },
+  scale(){ const goal=RM()*60*rate(), v=val();
+    const mx = goal>0 ? Math.max(goal,v) : step(Math.max(v,this.plan())*1.15+1);
+    return {min:0,max:mx,lab:x=>String(k==='dist'?Math.round(x/10)*10:Math.round(x))}; },
+  now(){ return started()?val():null; },
+  ref(){ return started()?this.plan():null; },
+  box(v){ return String(Math.floor(v??0)); },
+  sub(){ return started() ? 'plan '+Math.round(this.plan()) : RM()>0 ? 'cel '+Math.round(RM()*60*rate()) : 'bez limitu'; },
+  diff(v){ return sgn(Math.floor(v)-Math.round(this.plan()),u); }}; }
+const up100=v=>Math.ceil(v/100)*100;
 const G=[
-  {k:'time', title:'Czas',
+  {k:'time', title:'Czas', unit:'minuty',
    scale(){ const t=elapsed(), mx=timeMax(t), m=mx/60, n=[5,4,3,6].find(k=>m%k===0)||4; return {min:0,max:mx,n,lab:v=> m%1 ? fmtTime(v) : String(Math.round(v/60))}; },
-   now(){ return st==='idle'||st==='count'?null:elapsed(); },
+   now(){ return started()?elapsed():null; },
    ref(){ return RM()>0?RM()*60:null; },
    box(v){ return fmtTime(v??0); },
-   sub(){ const t=elapsed(); return RM()>0 ? 'zostało '+fmtTime(Math.max(0,RM()*60-t)) : 'bez limitu'; }},
-  {k:'pace', title:'Tempo<br>/500 m', inv:true,
+   sub(){ return RM()>0 ? 'z '+fmtTime(RM()*60) : 'bez limitu'; },
+   diff(v){ return RM()>0 ? 'zostało '+fmtTime(Math.max(0,RM()*60-v)) : ''; }},
+  {k:'pace', title:'Tempo', unit:'czas na 500 m', inv:true,
    scale(){ return {min:ref.pace+40,max:ref.pace-40,lab:v=>fmtPace(v)}; },
    now(){ return live()?curPace():null; },
-   ref(){ return ref.pace; }, box(v){ return fmtPace(v); }, sub(){ return 'wzorzec '+fmtPace(ref.pace); }},
-  {k:'spm', title:'Wiosła<br>/min',
+   ref(){ return ref.pace; }, box(v){ return fmtPace(v); }, sub(){ return 'wzorzec '+fmtPace(ref.pace); },
+   diff(v){ const d=Math.round(ref.pace-v); return d===0?'jak wzorzec':Math.abs(d)+' s '+(d>0?'szybciej':'wolniej'); }},
+  {k:'speed', title:'Prędkość', unit:'km/h',
+   scale(){ const lo=Math.max(0,Math.round(kmh(ref.pace))-5); return {min:lo,max:lo+10,n:5,lab:v=>String(Math.round(v))}; },
+   now(){ const p=live()?curPace():null; return p?kmh(p):null; },
+   ref(){ return kmh(ref.pace); }, box(v){ return v==null?'–':r1(v).toFixed(1).replace('.',','); }, sub(){ return 'wzorzec '+com(r1(kmh(ref.pace)).toFixed(1)); },
+   diff(v){ return sgn(r1(r1(v)-r1(kmh(ref.pace))),' km/h'); }},
+  {k:'spm', title:'Wiosła', unit:'na minutę',
    scale(){ return {min:0,max:ref.spm*2,lab:v=>String(Math.round(v))}; },
    now(){ return live()&&s.spm!=null?s.spm:null; },
-   ref(){ return ref.spm; }, box(v){ return v==null?'–':String(Math.round(v*10)/10).replace('.',','); }, sub(){ return 'wzorzec '+ref.spm; }},
-  {k:'power', title:'Moc<br>[W]',
+   ref(){ return ref.spm; }, box(v){ return v==null?'–':com(r1(v)); }, sub(){ return 'wzorzec '+ref.spm; },
+   diff(v){ return sgn(r1(v-ref.spm)); }},
+  grow('strokes','Suma','pociągnięć',()=>acc.strokes,()=>ref.spm/60,up100,''),
+  {k:'power', title:'Moc', unit:'waty',
    scale(){ return {min:0,max:ref.power*2,lab:v=>String(Math.round(v))}; },
    now(){ return live()?curPower():null; },
-   ref(){ return ref.power; }, box(v){ return v==null?'–':Math.round(v)+' W'; }, sub(){ return 'wzorzec '+ref.power+' W'; }},
-  {k:'dist', title:'Dystans<br>[m]',
-   plan(){ return elapsed()*500/ref.pace; },
-   scale(){ const goal=RM()>0?RM()*60*500/ref.pace:0;
-     const mx = goal ? Math.max(goal, acc.dist) : niceUp(Math.max(acc.dist,this.plan())*1.15+1);
-     return {min:0,max:mx,lab:v=>String(Math.round(v/10)*10)}; },
-   now(){ return st==='idle'||st==='count'?null:acc.dist; },
-   ref(){ return st==='idle'||st==='count'?null:this.plan(); },
-   box(v){ if(v==null) return '0 m'; const d=Math.round(v-this.plan()); return Math.floor(v)+' m · '+(d>=0?'+':'−')+Math.abs(d); },
-   sub(){ return RM()>0 ? 'cel '+Math.round(RM()*60*500/ref.pace)+' m' : 'plan '+Math.round(this.plan())+' m'; }}
+   ref(){ return ref.power; }, box(v){ return v==null?'–':String(Math.round(v)); }, sub(){ return 'wzorzec '+ref.power; },
+   diff(v){ return sgn(Math.round(v)-ref.power,' W'); }},
+  grow('dist','Dystans','metry',()=>acc.dist,()=>500/ref.pace,niceUp,' m'),
+  grow('kcal','Kalorie','kcal',()=>acc.kcal,()=>(4*ref.power+300)/3600,up100,' kcal')   // plan tym samym wzorem Concept2 co licznik kalorii
 ];
 function buildGauges(){
   const box=$('gauges'); box.textContent='';
   for(const g of G){
-    const el=document.createElement('div'); el.className='g';
-    el.innerHTML='<div class="gt"></div><div class="col"><div class="fill"></div><div class="ticks"></div><div class="refl"></div></div><div class="vb"></div><div class="rv"></div>';
-    el.querySelector('.gt').innerHTML=g.title;              // stały tekst z kodu
-    g.el={fill:el.querySelector('.fill'),ticks:el.querySelector('.ticks'),refl:el.querySelector('.refl'),vb:el.querySelector('.vb'),rv:el.querySelector('.rv'),key:''};
+    const el=document.createElement('div'); el.className='g'; el.dataset.k=g.k;
+    el.innerHTML='<div class="gt"></div><div class="gu"></div><div class="col"><div class="fill"></div><div class="ticks"></div><div class="refl"></div></div><div class="vb"></div><div class="rv"></div><div class="dv"></div>';
+    el.querySelector('.gt').textContent=g.title; el.querySelector('.gu').textContent=g.unit;
+    g.el={fill:el.querySelector('.fill'),ticks:el.querySelector('.ticks'),refl:el.querySelector('.refl'),vb:el.querySelector('.vb'),rv:el.querySelector('.rv'),dv:el.querySelector('.dv'),key:''};
     box.appendChild(el);
   }
 }
+// tytuły i podpisy nie wychodzą poza kolumnę, także gdy urządzenie nie ma wąskiej czcionki
+function fitHeads(){
+  const box=$('gauges'), gap=parseFloat(getComputedStyle(box).columnGap)||0, rg=document.createRange();
+  for(const [c,v,smp] of [['gt','--ft'],['gu','--fu'],['rv','--fr','wzorzec 00:00']]){
+    box.style.setProperty(v,1); let k=1;
+    for(const e of box.querySelectorAll('.'+c)){
+      if(smp && e.parentElement.dataset.k==='strokes') continue;
+      const old=e.textContent; if(smp) e.textContent=smp;
+      rg.selectNodeContents(e); const w=rg.getBoundingClientRect().width, max=e.parentElement.clientWidth+gap-3;
+      if(w>max) k=Math.min(k,max/w); if(smp) e.textContent=old;
+    }
+    box.style.setProperty(v,k.toFixed(3));
+  }
+}
+addEventListener('resize',fitHeads); document.fonts?.ready.then(fitHeads);
 function frac(sc,v){ return (v-sc.min)/(sc.max-sc.min); }
 function renderGauges(){
   const _c=!!(device&&device.gatt&&device.gatt.connected); document.body.classList.toggle('disc', !demoTimer && !_c); document.body.classList.toggle('conn', _c);
@@ -427,10 +468,12 @@ function renderGauges(){
     if(r==null){ g.el.refl.style.display='none'; }
     else { g.el.refl.style.display='block'; g.el.refl.style.bottom=pos(frac(sc,r)).toFixed(1)+'%'; }
     g.el.vb.textContent=g.box(v);
-    g.el.vb.classList.toggle('up', v!=null && r!=null && g.k!=='time' && (g.inv ? v<=r : v>=r));
+    const good = v!=null && r!=null && g.k!=='time' && (g.inv ? Math.round(v)<=r : v>=r-0.5*(g.plan?1:0));
+    g.el.vb.classList.toggle('up', good);
     g.el.rv.textContent=g.sub();
+    g.el.dv.textContent = v==null ? '' : g.diff(v);
+    g.el.dv.className = 'dv'+(g.k==='time'||v==null ? '' : good ? ' ok' : ' low');
   }
-  $('kcal').textContent=Math.round(acc.kcal);
   $('racelen').textContent = intvRun ? 'Interwały' : raceMin ? raceMin+' min' : 'bez limitu';
   intvTick();
   $('uM').classList.toggle('sel',user==='M'); $('uP').classList.toggle('sel',user==='P');
@@ -474,7 +517,7 @@ function soundGo(){ beep(1320,500); vib(300); }
 function soundEnd(){ beep(1320,250); beep(1320,250,400); beep(1760,700,800); vib([300,150,300,150,500]); }
 function resetWorkout(){
   sawRowerDist=false; distFromPace=false;
-  acc={dist:0,kcal:0,powSum:0,powN:0,spmSum:0,spmN:0}; activeMs=0; runSince=0; workoutStart=0;
+  acc={dist:0,strokes:0,kcal:0,powSum:0,powN:0,spmSum:0,spmN:0}; activeMs=0; runSince=0; workoutStart=0;
   lastDistAt=0; lastPowAt=0; win=[]; s.paceCalc=null;
 }
 function beginRun(){
@@ -502,7 +545,7 @@ function curWorkout(){
   const t=elapsed();
   if(!workoutStart || t<60 || demoTimer) return null;
   return {d:workoutStart, dist:Math.floor(acc.dist), t:Math.round(t), kcal:Math.round(acc.kcal*10)/10,
-          spm: acc.spmN?Math.round(acc.spmSum/acc.spmN*10)/10:null, pw: acc.powN?Math.round(acc.powSum/acc.powN):null};
+          spm: acc.spmN?Math.round(acc.spmSum/acc.spmN*10)/10:null, pw: acc.powN?Math.round(acc.powSum/acc.powN):null, str:acc.strokes};
 }
 function saveWorkout(w,u){
   if(!w) return false;
@@ -586,7 +629,7 @@ async function attach(){
   const ch=await svc.getCharacteristic(ROWER_DATA);
   ch.addEventListener('characteristicvaluechanged',onData);
   await ch.startNotifications();
-  prevRawDist=null;
+  prevRawDist=null; prevRawStrokes=null;
   // opcjonalne: sterowanie licznikiem (Control Point), lista funkcji, status
   cp=null; feat=null;
   try{ cp=await svc.getCharacteristic(CP_UUID); cp.addEventListener('characteristicvaluechanged',onCp); await cp.startNotifications(); }catch(e){ cp=null; }
@@ -712,14 +755,14 @@ $('cptest').onclick=cpTest;
 
 
 // ---------- demo ----------
-let demo={dist:0,strokes:0,t:0};
+let demo={dist:0,strokes:0,t:0};   // strokes: ułamkowo, żeby pauza nie dodawała pociągnięć
 function startDemo(){
   stopWorkout(false); demo={dist:0,strokes:0,t:0}; prevRawDist=null; computeRef();
   demoTimer=setInterval(()=>{
     demo.t+=0.5;
     const pace=ref.pace-4+Math.sin(demo.t/9)*9;
-    if(st==='run'){ demo.dist+=0.5*500/pace; demo.strokes=Math.floor(demo.t*ref.spm/60); }
-    ingest({spm:ref.spm+Math.round(Math.sin(demo.t/7)*2), strokes:demo.strokes, dist:Math.floor(demo.dist),
+    if(st==='run'){ demo.dist+=0.5*500/pace; demo.strokes+=0.5*ref.spm/60; }
+    ingest({spm:ref.spm+Math.round(Math.sin(demo.t/7)*2), strokes:Math.floor(demo.strokes), dist:Math.floor(demo.dist),
             pace:Math.round(pace), power:Math.round(2.8/Math.pow(pace/500,3))});
   },500);
   $('demo').classList.add('on'); setStatus('Tryb demo: dane symulowane. Naciśnij Start.','wait');
@@ -1075,7 +1118,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 }
 
-buildGauges(); renderCtrl(); requestAnimationFrame(loop);
+buildGauges(); renderCtrl(); fitHeads(); requestAnimationFrame(loop);
 autoConnect();
 }
 </script>
