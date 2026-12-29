@@ -42,6 +42,7 @@ button.on{border-color:var(--accent);color:var(--accent)}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #users{display:flex;gap:4px;flex:none}
 #users button{width:40px;padding:6px 0;font-size:15px}
+#users #uG{width:auto;padding:6px clamp(6px,1vw,14px)}
 #users button.sel{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(72px,7.6%,96px) minmax(0,1fr);gap:10px;position:relative}
 #left{display:flex;flex-direction:column;gap:6px;min-height:0}
@@ -55,8 +56,9 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(72px,7.6%,96px
 #ctrl #bClose{flex:none;min-height:40px;font-size:clamp(13px,1.3vw,16px);background:var(--panel);color:var(--fg)}
 #status{display:none}
 header{min-height:clamp(44px,9vh,64px)}
-header>#connect{flex:0 0 36%;font-size:clamp(15px,3.4vh,20px);font-weight:800;white-space:normal;line-height:1.15;padding:6px 14px;min-height:clamp(40px,8vh,56px);border-radius:12px;border-width:2px}
-header>button:not(#connect){flex:1 1 auto;font-size:clamp(13px,2.9vh,17px);font-weight:700;min-height:clamp(40px,8vh,56px);border-radius:12px;padding:6px 4px}
+header>#connect{flex:0 0 23%;font-size:clamp(13px,min(3.4vh,1.6vw),20px);font-weight:800;white-space:normal;line-height:1.15;padding:3px 8px;min-height:clamp(40px,8vh,56px);border-radius:12px;border-width:2px}
+header>#connect.long{font-size:clamp(11px,min(2.9vh,1.35vw),17px)}
+header>button:not(#connect){flex:1 1 auto;font-size:clamp(11px,min(2.9vh,1.35vw),17px);font-weight:700;min-height:clamp(40px,8vh,56px);border-radius:12px;padding:6px 4px}
 header>#fs{flex:0 0 clamp(44px,8vh,56px)}
 body.disc header>#connect{background:var(--accent);color:#04211e;border-color:var(--accent)}
 body.conn header>#connect{background:#14402f;border-color:var(--good);color:var(--good);cursor:default}
@@ -132,8 +134,23 @@ body.fastB{box-shadow:inset 0 0 0 6px #f97316} body.slowB{box-shadow:inset 0 0 0
 .irow .pm b{font:800 34px var(--num);min-width:140px;text-align:center;color:var(--scale)}
 .irow .pm button{width:64px;height:50px;font-size:26px}
 button.go{width:100%;background:var(--good);border-color:var(--good);color:#06240e;font-size:24px;font-weight:800;padding:14px;margin-top:6px}
+/* przebieg treningu */
+#trace{z-index:6;flex-direction:column}#trace:not([hidden]){display:flex}
+#trace .top button,.trb{min-height:44px}
+#tr-rows{flex:1;min-height:300px;display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.trr{flex:1;min-height:0;display:grid;grid-template-columns:clamp(100px,12%,150px) minmax(0,1fr);gap:12px}
+.trr>div:first-child{align-self:center}
+.trr h3{margin:0;font:800 clamp(18px,2.2vw,28px)/1.1 var(--num);color:var(--title);text-transform:uppercase}
+.trr i{display:block;font:700 clamp(13px,1.5vw,19px) var(--num);color:var(--cream)}
+.trr p{margin:4px 0 0;font-size:clamp(13px,1.3vw,16px);color:#b7cfd1}
+.trc{position:relative;border:3px solid var(--colb);border-radius:10px;background:var(--well);overflow:hidden;min-height:0}
+.trc svg{position:absolute;inset:0;width:100%;height:100%}
+.trc b{position:absolute;left:8px;font:800 clamp(14px,1.6vw,20px) var(--num);color:var(--scale);text-shadow:0 0 4px #000}
+#tr-tab td{color:var(--scale);font-weight:600}#tr-tab td:first-child{color:var(--title)}#tr-tab th{text-transform:none;letter-spacing:0;font-size:14px}
+.trb{display:block;width:100%;margin-top:10px;font-size:17px;border:3px solid var(--colb);box-shadow:inset 0 0 0 2px var(--cream);border-radius:12px}
+.trb:disabled{opacity:.4;cursor:default}
 /* statystyki dzienne */
-#st-users{display:flex;gap:6px}#st-users button{width:56px;min-height:44px;font-size:19px;font-weight:800}#st-users button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#st-users{display:flex;gap:6px}#st-users button{min-width:56px;min-height:44px;font-size:19px;font-weight:800}#st-users button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .mnav{display:flex;align-items:center;gap:4px;flex:1 1 auto}
 .mnav button{min-width:48px;min-height:44px;font-size:22px;line-height:1}
 .mnav h2{flex:none;min-width:12em;text-align:center}
@@ -167,11 +184,12 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
   <div id="users" role="group" aria-label="Użytkownik">
     <button id="uM" type="button" title="Użytkownik M">M</button>
     <button id="uP" type="button" title="Użytkownik P">P</button>
+    <button id="uG" type="button" title="Gość">GOŚĆ</button>
   </div>
   <span class="dot" id="dot"></span>
-  <span id="ver">v4.19</span>
+  <span id="ver">v5.0</span>
   <span id="status">Niepołączony. Włącz wioślarza i naciśnij Połącz.</span>
-  <button id="connect" class="primary" type="button"><span id="cTxt">Ustaw zegar na tarczy urządzenia i naciśnij Sparuj</span></button>
+  <button id="connect" class="primary long" type="button"><span id="cTxt">Ustaw zegar na tarczy urządzenia i naciśnij Sparuj</span></button>
   <button id="racelen" type="button" title="Czas wyścigu (kliknij, żeby zmienić)">15 min</button>
   <button id="refbtn" type="button" title="Wzorzec (czerwona kreska)">Wzorzec</button>
   <button id="statsbtn" type="button">Statystyki</button>
@@ -222,11 +240,18 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
   <div class="top"><h2 id="ref-title">Wzorzec</h2><button id="ref-auto" type="button">Wróć do średniej z 5</button><button id="ref-close" type="button" class="primary">Gotowe</button></div>
   <p class="sub" id="ref-info" style="margin:0 0 6px"></p>
   <div id="ref-rows"></div>
-  <p class="sub" style="margin:10px 0 0">Wzorzec to czerwona kreska na kolumnach. Domyślnie średnia z 5 ostatnich treningów trwających co najmniej 10 minut (osobno M i P). Zmiana przyciskami − / + ustawia wzorzec ręcznie, aż naciśniesz „Wróć do średniej z 5”.</p>
+  <p class="sub" style="margin:10px 0 0">Wzorzec to czerwona kreska na kolumnach. Domyślnie średnia z 5 ostatnich treningów trwających co najmniej 10 minut (osobno M i P). Gość ma stały wzorzec: 3:45, 25 wioseł/min, 40 W. Zmiana przyciskami − / + ustawia wzorzec ręcznie, aż naciśniesz „Wróć…”.</p>
+</section>
+
+<section id="trace" class="sheet" hidden>
+  <div class="top"><h2 id="tr-title">Przebieg treningu</h2><button id="tr-close" type="button">Zamknij</button></div>
+  <div id="tr-rows"></div>
+  <div class="tw"><table id="tr-tab"></table></div>
+  <p class="sub" style="margin:8px 0 0">Czerwona linia to wzorzec z dnia treningu, wyżej znaczy szybciej lub mocniej. Wykres pokazuje średnią z 5 sekund.</p>
 </section>
 
 <section id="stats" class="sheet" hidden>
-  <div class="top"><div class="mnav"><button id="m-prev" type="button" aria-label="Poprzedni miesiąc">‹</button><h2 id="st-title" aria-live="polite">Statystyki</h2><button id="m-next" type="button" aria-label="Następny miesiąc">›</button></div><div id="st-users" role="group" aria-label="Czyje statystyki"><button type="button" data-u="M">M</button><button type="button" data-u="P">P</button></div><button id="st-drive" type="button" class="primary">Wyślij na Dysk</button><button id="st-exp" type="button">Zapisz kopię</button><button id="st-imp" type="button">Wczytaj kopię</button><input id="st-file" type="file" accept=".json,.txt,application/json,text/plain" hidden><button id="st-close" type="button">Zamknij</button></div>
+  <div class="top"><div class="mnav"><button id="m-prev" type="button" aria-label="Poprzedni miesiąc">‹</button><h2 id="st-title" aria-live="polite">Statystyki</h2><button id="m-next" type="button" aria-label="Następny miesiąc">›</button></div><div id="st-users" role="group" aria-label="Czyje statystyki"><button type="button" data-u="M">M</button><button type="button" data-u="P">P</button><button type="button" data-u="G">GOŚĆ</button></div><button id="st-drive" type="button" class="primary">Wyślij na Dysk</button><button id="st-exp" type="button">Zapisz kopię</button><button id="st-imp" type="button">Wczytaj kopię</button><input id="st-file" type="file" accept=".json,.txt,application/json,text/plain" hidden><button id="st-close" type="button">Zamknij</button></div>
   <div class="kpis">
     <div class="tile"><div class="lab">Treningi</div><div class="val" id="k-n">0</div></div>
     <div class="tile"><div class="lab">Dystans</div><div class="val"><span id="k-km">0</span><span class="unit">km</span></div></div>
@@ -244,7 +269,7 @@ button.go{width:100%;background:var(--good);border-color:var(--good);color:#0624
     <thead><tr><th>Miesiąc</th><th>Treningi</th><th>Dystans</th><th>Czas</th><th>Kcal</th><th>Śr. tempo /500 m</th><th>Najdłuższy</th></tr></thead>
     <tbody id="st-rows"></tbody>
   </table></div>
-  <p class="sub" style="margin:10px 0 0">Zapisane w tej przeglądarce na tym urządzeniu i zostają przy kolejnych wersjach apki. Trening zapisuje się po Stop albo zmianie użytkownika (min. 1 min). „Zapisz kopię” pobiera plik z treningami i wzorcami; „Wczytaj kopię” dokłada je na innym urządzeniu albo po wyczyszczeniu danych (bez dubli).</p>
+  <p class="sub" style="margin:10px 0 0">Zapisane w tej przeglądarce na tym urządzeniu i zostają przy kolejnych wersjach apki. Trening zapisuje się po Stop albo zmianie użytkownika (min. 1 min). „Zapisz kopię” pobiera plik z treningami i wzorcami; „Wczytaj kopię” dokłada je na innym urządzeniu albo po wyczyszczeniu danych (bez dubli). Kopia zawiera też przebiegi. Gdy zabraknie miejsca, apka usuwa najstarsze przebiegi, a wyniki treningów zostają.</p>
 </section>
 
 <script>
@@ -255,7 +280,8 @@ const store = {
   get(k,d){ try{ const v=localStorage.getItem('wioslarz4.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem('wioslarz4.'+k, JSON.stringify(v)); }catch(e){} }
 };
-let user = store.get('user','M');
+const USERS=['M','P','G'], UN={M:'M',P:'P',G:'GOŚĆ'};
+let user = store.get('user','M'); if(!USERS.includes(user)) user='M';
 const ukey = k => user+'.'+k;
 
 let device=null, wakeLock=null, manualStop=false, demoTimer=null, countTimer=null;
@@ -269,6 +295,7 @@ let raceMin = store.get(ukey('raceMin'), 15);   // czas wyścigu w minutach, 0 =
 let intvRun=null;   // trening interwałowy w toku: {fastS,fastSpm,slowS,slowSpm,rounds,total}
 const RM=()=> intvRun ? intvRun.total/60 : raceMin;
 const REF0={pace:140, spm:24, power:130};
+const REFG={pace:225, spm:25, power:40};      // gość: stały wzorzec, bo gościem bywa ktoś inny
 let ref={...REF0}, refInfo='';
 function sizeCanvas(){}
 
@@ -276,7 +303,7 @@ function fmtTime(sec){ if(sec==null||!isFinite(sec)) return '–:––';
   sec=Math.max(0,Math.round(sec)); const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), x=String(sec%60).padStart(2,'0');
   return h? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`; }
 function fmtPace(p){ return (!p||p<=0||p>=3600) ? '–:––' : fmtTime(p); }
-function setStatus(t,cls){ $('status').textContent=t; $('cTxt').textContent = (/^Niepołączony|Nie wybrano|Rozłączono|Demo zatrzymane/.test(t) && !(device&&device.gatt&&device.gatt.connected)) ? 'Ustaw zegar na tarczy urządzenia i naciśnij Sparuj' : t; if(cls!==undefined) $('dot').className='dot'+(cls?' '+cls:''); }
+function setStatus(t,cls){ $('status').textContent=t; $('cTxt').textContent = (/^Niepołączony|Nie wybrano|Rozłączono|Demo zatrzymane/.test(t) && !(device&&device.gatt&&device.gatt.connected)) ? 'Ustaw zegar na tarczy urządzenia i naciśnij Sparuj' : t; $('connect').classList.toggle('long',$('cTxt').textContent.length>26); if(cls!==undefined) $('dot').className='dot'+(cls?' '+cls:''); }
 function elapsed(){ return (activeMs + (st==='run' ? Date.now()-runSince : 0))/1000; }
 
 // ---------- wzorzec: średnia z 5 ostatnich treningów albo ręczny ----------
@@ -291,10 +318,12 @@ function computeRef(){
     power:avg(w=>w.pw) ?? REF0.power
   };
   auto.pace=Math.round(auto.pace); auto.spm=Math.round(auto.spm); auto.power=Math.round(auto.power);
-  if(man){ ref={...auto,...man}; refInfo='Wzorzec ręczny ('+user+').'; }
+  if(user==='G') Object.assign(auto,REFG);
+  if(man){ ref={...auto,...man}; refInfo='Wzorzec ręczny ('+UN[user]+').'; }
+  else if(user==='G'){ ref=auto; refInfo='Stały wzorzec gościa.'; }
   else { ref=auto; refInfo = h.length ? 'Średnia z ostatnich treningów'+(long.length?' od 10 min':'')+' ('+user+'), liczba: '+h.length+'.' : 'Brak zapisanych treningów – wartości startowe.'; }
 }
-(()=>{ for(const u of ['M','P']){ const h=store.get(u+'.hist',[]), ok=h.filter(w=>w.dist>=50); if(ok.length!==h.length) store.set(u+'.hist',ok); } })();
+(()=>{ for(const u of USERS){ const h=store.get(u+'.hist',[]), ok=h.filter(w=>w.dist>=50); if(ok.length!==h.length) store.set(u+'.hist',ok); } })();
 computeRef();
 
 function curPace(){ const p=(s.pace>0&&s.pace<3600)?s.pace:s.paceCalc; return p&&p<3600?p:null; }
@@ -488,7 +517,7 @@ function renderGauges(){
   }
   $('racelen').textContent = intvRun ? 'Interwały' : raceMin ? raceMin+' min' : 'bez limitu';
   intvTick();
-  $('uM').classList.toggle('sel',user==='M'); $('uP').classList.toggle('sel',user==='P');
+  $('uM').classList.toggle('sel',user==='M'); $('uP').classList.toggle('sel',user==='P'); $('uG').classList.toggle('sel',user==='G');
 }
 const renderTiles=renderGauges;
 
@@ -528,6 +557,7 @@ function vib(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 function soundGo(){ beep(1320,500); vib(300); }
 function soundEnd(){ beep(1320,250); beep(1320,250,400); beep(1760,700,800); vib([300,150,300,150,500]); }
 function resetWorkout(){
+  trace=[]; traceT=-1;
   sawRowerDist=false; distFromPace=false;
   acc={dist:0,strokes:0,kcal:0,powSum:0,powN:0,spmSum:0,spmN:0}; activeMs=0; runSince=0; workoutStart=0;
   lastDistAt=0; lastPowAt=0; win=[]; s.paceCalc=null;
@@ -535,14 +565,14 @@ function resetWorkout(){
 function beginRun(){
   $('count').hidden=true; countTimer=null; soundGo();
   st='run'; runSince=Date.now(); workoutStart=runSince; lastDistAt=0;
-  setStatus(demoTimer?'Tryb demo: trening trwa.':(device&&device.gatt.connected?'Połączono. Trening trwa.':'Trening trwa, ale wioślarz nie jest połączony.'));
+  setStatus(demoTimer?'Demo: trening trwa':(device&&device.gatt.connected?'Trening trwa':'Trening trwa, ale wioślarz nie jest połączony.'));
   keepAwake(); renderCtrl();
   cpStartSeq();   // licznik: przejęcie + reset + start
   frozenAt=Date.now(); frozenTries=0;
 }
 function startWorkout(){
   if(st==='run'||st==='count') return;
-  if(st==='pause'){ st='run'; runSince=Date.now(); lastDistAt=0; discPaused=false; renderCtrl(); beep(1320,200); cpResume(); setStatus(demoTimer?'Tryb demo: trening trwa.':device&&device.gatt&&device.gatt.connected?'Połączono. Trening trwa.':'Trening trwa, ale wioślarz nie jest połączony.'); return; }
+  if(st==='pause'){ st='run'; runSince=Date.now(); lastDistAt=0; frozenAt=Date.now(); frozenTries=0; discPaused=false; renderCtrl(); beep(1320,200); cpResume(); setStatus(demoTimer?'Demo: trening trwa':device&&device.gatt&&device.gatt.connected?'Trening trwa':'Trening trwa, ale wioślarz nie jest połączony.'); return; }
   resetWorkout(); computeRef();
   if(demoTimer){ beginRun(); return; }
   st='count'; renderCtrl();
@@ -557,8 +587,22 @@ function curWorkout(){
   const t=elapsed();
   if(!workoutStart || t<60 || demoTimer) return null;
   return {d:workoutStart, dist:Math.floor(acc.dist), t:Math.round(t), kcal:Math.round(acc.kcal*10)/10,
-          spm: acc.spmN?Math.round(acc.spmSum/acc.spmN*10)/10:null, pw: acc.powN?Math.round(acc.powSum/acc.powN):null, str:acc.strokes};
+          spm: acc.spmN?Math.round(acc.spmSum/acc.spmN*10)/10:null, pw: acc.powN?Math.round(acc.powSum/acc.powN):null, str:acc.strokes, rf:[ref.pace,ref.spm,ref.power]};
 }
+// ---------- pełny zapis treningu: co sekundę "t,tempo,moc,wiosła×2,suma,dystans", wiersze rozdziela średnik ----------
+let trace=[], traceT=-1;
+setInterval(()=>{ if(st!=='run') return; const t=Math.floor(elapsed()); if(t<=traceT) return; traceT=t;
+  trace.push([t,curPace()?Math.round(curPace()):'',curPower()??'',s.spm!=null?Math.round(s.spm*2):'',acc.strokes,Math.round(acc.dist)].join(',')); },250);
+const TRMAX=3.5e6;                            // limit na wszystkie przebiegi [znaki]; reszta pamięci zostaje na historię
+const trKey=d=>'wioslarz4.'+'tr.'+d;
+function trKeys(){ const a=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith(trKey(''))) a.push(k); } }catch(e){} return a.sort((x,y)=>x.slice(trKey('').length)-y.slice(trKey('').length)); }
+function putTrace(d,str){                     // gdy brakuje miejsca, usuwa najstarsze przebiegi (wyniki treningów zostają)
+  if(!str) return false; let ks=trKeys(), sum=str.length; const len=k=>(localStorage.getItem(k)||'').length;
+  for(const k of ks) sum+=len(k);
+  while(ks.length && sum>TRMAX){ const k=ks.shift(); sum-=len(k); localStorage.removeItem(k); }
+  for(;;){ try{ localStorage.setItem(trKey(d),str); return true; }catch(e){ if(!ks.length) return false; localStorage.removeItem(ks.shift()); } }
+}
+function getTrace(d){ let v=null; try{ v=localStorage.getItem(trKey(d)); }catch(e){} return v?v.split(';').map(x=>x.split(',').map(y=>y===''?null:+y)):null; }
 function saveWorkout(w,u){
   if(!w) return false;
   const h=store.get(u+'.hist',[]);
@@ -572,7 +616,8 @@ function stopWorkout(showSummary){
   if(st==='run') activeMs+=Date.now()-runSince;
   st='done'; cpCmd([0x08,0x02]); soundEnd();   // pauza zamiast stop – po „stop” Gymtek zamarzał na ostatnim wyniku
   const t=elapsed(), w=curWorkout(), refUsed={...ref}, saved=saveWorkout(w,user);
-  store.set('cur',null);
+  if(saved) putTrace(w.d,trace.join(';'));
+  store.set('cur',null); store.set('curTr',null);
   if(intvRun && iSeg && iSeg.fast){ iStats.push({r:iSeg.r+1, d:Math.round(acc.dist-iSeg.d0), spm:iSeg.n?Math.round(iSeg.spm/iSeg.n*10)/10:null}); iSeg=null; }
   if(showSummary) showSum(t, saved, refUsed);
   if(demoTimer) stopDemo();
@@ -580,7 +625,7 @@ function stopWorkout(showSummary){
 }
 function showSum(t,saved,r){
   const d=Math.floor(acc.dist), diff=acc.dist-t*500/r.pace;
-  $('sum-title').textContent='Trening zakończony · '+user;
+  $('sum-title').textContent='Trening zakończony, '+UN[user];
   $('s-dist').textContent=d; $('s-t').textContent=fmtTime(t);
   $('s-p').textContent=d?fmtPace(t*500/d):'–:––';
   $('s-w').textContent=acc.powN?Math.round(acc.powSum/acc.powN):'–';
@@ -589,6 +634,7 @@ function showSum(t,saved,r){
   if(d){ res.textContent=(diff>=0?'Lepiej niż wzorzec o ':'Gorzej niż wzorzec o ')+Math.abs(diff).toFixed(0)+' m (wzorzec '+fmtPace(r.pace)+' /500 m)'; res.className=diff>=0?'ahead':'behind'; }
   else { res.textContent=''; res.className=''; }
   $('sum-note').textContent = demoTimer ? 'Tryb demo: trening nie został zapisany.'
+    : saved && user==='G' ? 'Zapisano u gościa. Wzorzec gościa jest stały.'
     : saved ? (t>=REFMIN-0.5 ? 'Zapisano. Trening wchodzi do średniej z 5, z której liczy się wzorzec.' : 'Zapisano. Do wzorca liczą się treningi od 10 minut.')
     : 'Za krótki trening, żeby go zapisać (min. 1 min).';
   const si=$('sum-int'); si.textContent='';
@@ -617,7 +663,7 @@ async function cpKick(){
 }
 function watchFrozen(dv){
   const b=[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].join(','), k=dv.getUint16(0,true), now=Date.now();
-  if(lastPkt[k]!==b){ lastPkt[k]=b; frozenAt=now; return; }
+  if(lastPkt[k]!==b){ lastPkt[k]=b; frozenAt=now; if(st==='run' && /^Licznik (stoi|nie liczy)/.test($('status').textContent)) setStatus('Trening trwa','on'); return; }
   if(st!=='run' || now-frozenAt<15000) return;
   frozenAt=now;
   if(frozenTries<3){ frozenTries++; setStatus('Licznik stoi – ponawiam start licznika ('+frozenTries+'/3)…','wait'); cpKick(); }
@@ -790,7 +836,7 @@ const RDEF=[
 ];
 function showRefs(){
   computeRef();
-  $('ref-title').textContent='Wzorzec · '+user;
+  $('ref-title').textContent='Wzorzec, '+UN[user]; $('ref-auto').textContent=user==='G'?'Wróć do stałego wzorca':'Wróć do średniej z 5';
   $('ref-info').textContent=refInfo;
   const box=$('ref-rows'); box.textContent='';
   for(const d of RDEF){
@@ -937,9 +983,9 @@ function switchUser(u){
   user=u; store.set('user',u);
   raceMin=store.get(ukey('raceMin'),15);
   computeRef(); renderCtrl();
-  setStatus('Użytkownik '+u+'. '+refInfo);
+  setStatus((u==='G'?'Gość. ':'Użytkownik '+u+'. ')+refInfo);
 }
-$('uM').onclick=()=>switchUser('M'); $('uP').onclick=()=>switchUser('P');
+$('uM').onclick=()=>switchUser('M'); $('uP').onclick=()=>switchUser('P'); $('uG').onclick=()=>switchUser('G');
 
 const RL=[5,10,15,20,30,0];
 $('racelen').onclick=()=>{
@@ -950,7 +996,7 @@ $('racelen').onclick=()=>{
 };
 
 // zapis w tle co 5 s, żeby trening nie zginął po zamknięciu apki
-setInterval(()=>{ if(st==='run'||st==='pause'){ const w=curWorkout(); if(w) store.set('cur',{u:user,w}); store.set('diag',{at:new Date().toISOString(),ver:$('ver').textContent,distFromPace,lines:diag.slice(-400)}); } },5000);
+setInterval(()=>{ if(st==='run'||st==='pause'){ const w=curWorkout(); if(w){ store.set('cur',{u:user,w}); store.set('curTr',trace.join(';')); } store.set('diag',{at:new Date().toISOString(),ver:$('ver').textContent,distFromPace,lines:diag.slice(-400)}); } },5000);
 // 4.17: uzupełnij brakujące wiosła/min z zapisu diagnostycznego na tym urządzeniu (tylko puste pola, dopasowanie po czasie i dystansie)
 (()=>{ try{
   const g=store.get('diag',null); if(!g||!g.lines||!g.lines.length) return;
@@ -959,13 +1005,13 @@ setInterval(()=>{ if(st==='run'||st==='pause'){ const w=curWorkout(); if(w) stor
     if(t<pt-5){ last={t:0,dist:0,spm:0}; segs.push(last); } pt=t;
     if(b[0]===0xff && b[1]===0){ last.t=t; last.spm=b[2]/2; last.dist=b[3]|b[4]<<8|b[5]<<16; } }
   const at=Date.parse(g.at);
-  for(const u of ['M','P']){ const h=store.get(u+'.hist',[]); let ch=false;
+  for(const u of USERS){ const h=store.get(u+'.hist',[]); let ch=false;
     for(const w of h){ if(w.spm!=null || at-w.d<0 || at-w.d>3*3600e3) continue;
       const m=segs.filter(x=>x.spm>0 && w.t-x.t>=0 && w.t-x.t<=30 && Math.abs(w.dist-x.dist)<=30);
       if(m.length===1){ w.spm=m[0].spm; ch=true; } }
     if(ch) store.set(u+'.hist',h); }
 }catch(e){} })();
-(()=>{ const c=store.get('cur',null); if(c&&c.w){ saveWorkout(c.w,c.u); store.set('cur',null); } computeRef(); })();
+(()=>{ const c=store.get('cur',null); if(c&&c.w){ saveWorkout(c.w,c.u); putTrace(c.w.d,store.get('curTr',null)); store.set('cur',null); store.set('curTr',null); } computeRef(); })();
 
 const MIES=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 function fmtKm(m){ return (m/1000).toFixed(1).replace('.',','); }
@@ -1002,7 +1048,7 @@ function openMonth(y,m){
 function renderDays(){
   const h=dMonth(), by=dByDay(h), m=DM[dK], g=dGeom(), W=g.W;
   // nagłówek i sumy wybranego miesiąca
-  $('st-title').textContent='Statystyki '+sU+', '+MIES[dMo]+' '+dY;
+  $('st-title').textContent='Statystyki '+UN[sU]+', '+MIES[dMo]+' '+dY;
   $('k-n').textContent=h.length; $('k-km').textContent=fmtKm(dsum(h,'dist')); $('k-t').textContent=fmtTime(dsum(h,'t'));
   $('k-kcal').textContent=Math.round(dsum(h,'kcal')); $('k-p').textContent=h.length?fmtPace(DM.pace.f(h)):'–:––';
   const now=new Date(), first=store.get(sU+'.hist',[]).reduce((x,w)=>Math.min(x,w.d),Date.now()), fd=new Date(first), id=dY*12+dMo;
@@ -1052,7 +1098,42 @@ function renderDays(){
   const cell=(k,b)=>{ const v=DM[k].f(b); return v==null?'brak':DM[k].s(v); };
   $('d-det').innerHTML=!a.length?'':'<div class="dl">'+Object.keys(DM).map(k=>`<div><span>${DM[k].n}</span><b>${cell(k,a)}${'dist kcal pw'.includes(k)&&cell(k,a)!=='brak'?DM[k].u:''}</b></div>`).join('')+'</div>'
     +(a.length>1?'<table><thead><tr><th>Start</th><th>Dystans</th><th>Czas</th><th>Tempo</th><th>Moc</th><th>Wiosła</th></tr></thead><tbody>'+a.map(w=>`<tr><td>${hm(w)}</td><td>${cell('dist',[w])} m</td><td>${cell('t',[w])}</td><td>${cell('pace',[w])}</td><td>${cell('pw',[w])}</td><td>${w.spm>0?cell('spm',[w]):'–'}</td></tr>`).join('')+'</tbody></table>':'');
+  let miss=false;
+  for(const w of a){ const b=document.createElement('button'), ok=!!localStorage.getItem(trKey(w.d)); miss=miss||!ok;
+    b.type='button'; b.className='trb'; b.disabled=!ok; b.textContent='Przebieg treningu'+(a.length>1?' '+hm(w):''); b.onclick=()=>showTrace(w); $('d-det').appendChild(b); }
+  if(miss){ const n=document.createElement('p'); n.className='sub'; n.style.margin='8px 0 0'; n.textContent='Przebieg zapisuje się od wersji 5.0. Starsze treningi go nie mają.'; $('d-det').appendChild(n); }
 }
+// ---------- okno „Przebieg treningu” ----------
+function showTrace(w){
+  const T=getTrace(w.d); if(!T||!T.length) return;
+  const rf=w.rf||[w.t*500/w.dist,w.spm||25,w.pw||40], end=Math.max(w.t,T[T.length-1][0]);
+  const D=new Date(w.d); $('tr-title').textContent='Przebieg treningu '+UN[sU]+', '+D.getDate()+' '+MIESD[D.getMonth()]+' '+D.getFullYear()+', '+fmtTime(w.t);
+  // odcinki: najkrótszy krok, który daje najwyżej 6 kolumn; krótka końcówka dołącza do ostatniego odcinka
+  const step=[60,300,600,1200].find(x=>end/x<=6.25)||3600, cuts=[0]; for(let x=step;x<end-step/4;x+=step) cuts.push(x); cuts.push(end);
+  const mean=(k,a,b)=>{ const v=T.filter(q=>q[0]>=a&&q[0]<b&&q[k]>0).map(q=>q[k]); return v.length?v.reduce((x,y)=>x+y,0)/v.length:null; };
+  const at=x=>{ let d=0; for(const q of T){ if(q[0]>x) break; d=q[5]; } return d; };
+  const rows=[
+    {k:1,t:'Tempo',u:'czas na 500 m',ref:rf[0],half:40,inv:1,f:v=>fmtPace(v),m:fmtPace(w.t*500/w.dist)},
+    {k:2,t:'Moc',u:'waty',ref:rf[2],zero:1,f:v=>String(Math.round(v)),m:w.pw?w.pw+' W':'–'},
+    {k:3,t:'Wiosła',u:'na minutę',ref:rf[1],half:10,q:2,f:v=>String(Math.round(v)),m:w.spm?com(w.spm):'–'}];
+  $('tr-rows').innerHTML=rows.map(o=>{
+    const val=T.map(q=>q[o.k]>0?q[o.k]/(o.q||1):null), sm=val.map((v,i)=>{ if(v==null) return null; const a=val.slice(Math.max(0,i-2),i+3).filter(x=>x!=null); return a.reduce((x,y)=>x+y,0)/a.length; });
+    const so=sm.filter(v=>v!=null).sort((a,b)=>a-b), pc=f=>so.length?so[Math.round((so.length-1)*f)]:o.ref;   // skrajne 2% nie psuje skali
+    let lo,hi; if(o.zero){ lo=0; hi=Math.ceil(Math.max(o.ref*2,pc(.98)*1.1)/10)*10; }
+    else { const h=Math.ceil(Math.max(o.half,o.ref-pc(.02),pc(.98)-o.ref)/5)*5; lo=Math.max(0,o.ref-h); hi=o.ref+h; }
+    const Y=v=>{ const f=Math.min(1,Math.max(0,(v-lo)/(hi-lo))); return (o.inv?3+f*94:97-f*94).toFixed(1); }, X=t=>(t/end*1000).toFixed(1);
+    let d='', pen=false; sm.forEach((v,i)=>{ if(v==null||(i&&T[i][0]-T[i-1][0]>5)) pen=false; if(v==null) return; d+=(pen?'L':'M')+X(T[i][0])+' '+Y(v); pen=true; });
+    const ln='vector-effect="non-scaling-stroke"';
+    return `<div class="trr"><div><h3>${o.t}</h3><i>${o.u}</i><p>średnio ${o.m}<br>wzorzec ${o.f(o.ref)}</p></div><div class="trc"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="${o.t} w czasie treningu, średnio ${o.m}">`
+      +cuts.slice(1,-1).map(c=>`<line x1="${X(c)}" x2="${X(c)}" y1="0" y2="100" stroke="#28434a" ${ln}/>`).join('')
+      +`<line x1="0" x2="1000" y1="${Y(o.ref)}" y2="${Y(o.ref)}" stroke="#ef3b2d" stroke-width="3" ${ln}/><path d="${d}" fill="none" stroke="#5fdc7a" stroke-width="3" stroke-linejoin="round" ${ln}/></svg>`
+      +`<b style="top:4px">${o.f(o.inv?lo:hi)}</b><b style="bottom:4px">${o.f(o.inv?hi:lo)}</b></div></div>`; }).join('');
+  const seg=cuts.slice(1).map((b,i)=>{ const a=cuts[i], last=i===cuts.length-2, dd=at(last?end:b)-at(a), sp=mean(3,a,b+(last?1:0)), pw=mean(2,a,b+(last?1:0)), mm=x=>x%60?fmtTime(x):String(x/60);
+    return [mm(a)+' do '+mm(b)+' min', dd>0?fmtPace((b-a)*500/dd):'–', pw?Math.round(pw)+' W':'–', sp?String(Math.round(sp/2)):'–', dd+' m']; });
+  $('tr-tab').innerHTML=['Odcinek','Tempo','Moc','Wiosła/min','Dystans'].map((n,i)=>'<tr>'+(i?'<td>'+n+'</td>':'<th>'+n+'</th>')+seg.map(x=>i?'<td>'+x[i]+'</td>':'<th>'+x[0]+'</th>').join('')+'</tr>').join('');
+  $('trace').hidden=false;
+}
+$('tr-close').onclick=()=>{ $('trace').hidden=true; };
 (()=>{                                                            // przyciski, suwak, przeciąganie palcem
   const mk=(box,k,n,fn)=>{ const b=document.createElement('button'); b.type='button'; b.dataset.k=k; b.textContent=n; b.onclick=fn; $(box).appendChild(b); };
   mk('d-view','panel','Panel',()=>{ dV='panel'; const g=dGeom(); if(dSel&&(dSel<dSt||dSel>=dSt+g.N)) dSt=dClamp(dSel-Math.floor(g.N/2),g); renderDays(); });
@@ -1126,7 +1207,8 @@ $('st-file').onchange=async e=>{
     const o=JSON.parse(await f.text()); if(!o||o.app!=='wioslarz4'||!o.data) throw 0;
     let added=0;
     for(const [k,v] of Object.entries(o.data)){
-      if(!k.startsWith('wioslarz4.')) continue;
+      if(!k.startsWith('wioslarz4.') || /\.(cur|curTr)$/.test(k)) continue;
+      if(k.startsWith(trKey(''))){ if(localStorage.getItem(k)==null) putTrace(k.slice(trKey('').length),v); continue; }
       if(k.endsWith('.hist')){                       // historia: scal po dacie startu
         const cur=JSON.parse(localStorage.getItem(k)||'[]'), have=new Set(cur.map(w=>w.d));
         for(const w of JSON.parse(v)||[]) if(w&&w.d&&!have.has(w.d)){ cur.push(w); have.add(w.d); added++; }
